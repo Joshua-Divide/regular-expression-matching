@@ -19,81 +19,105 @@ Key Insight: A star fuses with its preceding char — "c*a*b" is 3 atomic tokens
 Why Greedy Fails: "aaa" vs "a*a" — a* must yield one 'a' back for the trailing 'a'.
 
 6
-00:01:06,117 --> 00:01:24,667
+00:01:06,117 --> 00:01:27,542
 Empty cascades ("b" vs "a*c*b") & repeated stars prove local greedy decisions fail.
 
 7
-00:01:25,483 --> 00:01:41,508
-Method 1 (Naive Recursion): When p[j + 1] = '*', branch into 0× skip (j + 2) or 1+× eat (i + 1).
+00:01:28,350 --> 00:01:45,725
+Interleaved Stars: "aaca" vs "ab*a*c*a" → TRUE (b* = 0×, a* = 1×, c* = 1×, literal 'a').
 
 8
-00:01:41,808 --> 00:01:56,958
-Both choices explore every split — solving greedy yield-back & empty traps exactly.
+00:01:46,025 --> 00:02:08,575
+Full Zero-Yield: "aa" vs "a*aa" (a* = 0×) · "bbbba" vs ".*a*a" (.* = "bbbb", a* = 0×).
 
 9
-00:01:57,258 --> 00:02:15,908
-The Bottleneck: Only 90 unique (i, j) pairs exist, yet naive DFS explodes to 824 calls → O(2^(m+n)).
+00:02:08,875 --> 00:02:31,650
+Wildcard Bridges & Dual Paths: "abcde" vs "a.*c.*e" · "abbc" vs "a.*b*c" (2 valid paths!).
 
 10
-00:02:16,717 --> 00:02:30,642
-Why Memoize? Store each solved (i, j) once in byte[][] memo (0 = unseen, +1 = T, -1 = F).
+00:02:32,450 --> 00:02:49,950
+Post-EOF Trap: "a" vs "ab*c*" → TRUE (trailing b* and c* both skip 0× after s ends!).
 
 11
-00:02:30,942 --> 00:02:44,467
-O(1) Cache Hit: Reusing memo[1][2] prunes the entire duplicate subtree instantly.
+00:02:50,250 --> 00:03:10,775
+Mandatory Anchors: "ab" vs ".*c" → FALSE · "a" vs ".*..a*" → FALSE (requires |s| ≥ 2).
 
 12
-00:02:44,767 --> 00:03:06,992
-Massive Improvement: O(2^(m+n)) → O(m·n) · 824 → 61 calls (−92.6%) · 60% of table skipped!
+00:03:11,075 --> 00:03:34,150
+Mississippi Flip: "mis*is*p*." → FALSE (missing 'i')  vs  "mis*is*ip*." → TRUE!
 
 13
-00:03:07,817 --> 00:03:25,642
-Why Bottom-Up 2D DP? Removes recursion stack overhead & builds prefixes in sequential memory order.
+00:03:34,950 --> 00:03:50,975
+Method 1 (Naive Recursion): When p[j + 1] = '*', branch into 0× skip (j + 2) or 1+× eat (i + 1).
 
 14
-00:03:25,942 --> 00:03:43,017
-Row 0 Cascade: dp[0][0] = TRUE, then dp[0][j] = dp[0][j - 2] hops across c* and a*.
+00:03:51,275 --> 00:04:06,425
+Both choices explore every split — solving greedy yield-back & empty traps exactly.
 
 15
-00:03:43,317 --> 00:03:59,992
-Star OR-Gate: dp[i][j] = dp[i][j - 2] (0× skip)  ∨  (match ∧ dp[i - 1][j]) (1+× eat).
+00:04:06,725 --> 00:04:25,375
+The Bottleneck: Only 90 unique (i, j) pairs exist, yet naive DFS explodes to 824 calls → O(2^(m+n)).
 
 16
-00:04:00,292 --> 00:04:18,317
-Notice the arrows: Row i ONLY reads Row i - 1 and Row i — earlier rows are never needed again!
+00:04:26,183 --> 00:04:40,108
+Why Memoize? Store each solved (i, j) once in byte[][] memo (0 = unseen, +1 = T, -1 = F).
 
 17
-00:04:19,117 --> 00:04:37,192
-Why Fold to 1D? Drop O(m·n) space → optimal Θ(n) — ≤ 21 bytes fits in ONE L1 CPU cache line!
+00:04:40,408 --> 00:04:53,933
+O(1) Cache Hit: Reusing memo[1][2] prunes the entire duplicate subtree instantly.
 
 18
-00:04:37,492 --> 00:04:55,317
-In-Place Protocol: snapshot temp ← dp[j], compute dp[j] using prevDiag, then prevDiag ← temp.
+00:04:54,233 --> 00:05:16,458
+Massive Improvement: O(2^(m+n)) → O(m·n) · 824 → 61 calls (−92.6%) · 60% of table skipped!
 
 19
-00:04:55,617 --> 00:05:14,542
-Critical 1D Guard: Explicitly clear stale TRUE → FALSE on mismatch. Optimal Θ(n) space & L1 speed!
+00:05:17,283 --> 00:05:35,108
+Why Bottom-Up 2D DP? Removes recursion stack overhead & builds prefixes in sequential memory order.
 
 20
-00:05:15,350 --> 00:05:32,075
-Why Thompson NFA? Compiles k ≤ n atoms into states — rejects dead strings the instant curr = ∅!
+00:05:35,408 --> 00:05:52,483
+Row 0 Cascade: dp[0][0] = TRUE, then dp[0][j] = dp[0][j - 2] hops across c* and a*.
 
 21
-00:05:32,375 --> 00:05:47,400
-Parallel Wave: Initial ε-closure activates {q0, q1, q2} simultaneously without branching recursion.
+00:05:52,783 --> 00:06:09,458
+Star OR-Gate: dp[i][j] = dp[i][j - 2] (0× skip)  ∨  (match ∧ dp[i - 1][j]) (1+× eat).
 
 22
-00:05:47,700 --> 00:06:12,100
-Exact Duality: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE · Early exit powers RE2 & Rust regex!
+00:06:09,758 --> 00:06:27,783
+Notice the arrows: Row i ONLY reads Row i - 1 and Row i — earlier rows are never needed again!
 
 23
-00:06:12,917 --> 00:06:27,592
-Evolution on Backtrack Bomb: Naive (824 calls) → Memo DFS (61 calls, −92.6% work!).
+00:06:28,583 --> 00:06:46,658
+Why Fold to 1D? Drop O(m·n) space → optimal Θ(n) — ≤ 21 bytes fits in ONE L1 CPU cache line!
 
 24
-00:06:27,892 --> 00:06:46,767
-2D DP (81 ops) → 1D Rolling (21 B L1 cache) → Thompson NFA (50 ops + early exit).
+00:06:46,958 --> 00:07:04,783
+In-Place Protocol: snapshot temp ← dp[j], compute dp[j] using prevDiag, then prevDiag ← temp.
 
 25
-00:06:47,067 --> 00:07:01,967
+00:07:05,083 --> 00:07:24,008
+Critical 1D Guard: Explicitly clear stale TRUE → FALSE on mismatch. Optimal Θ(n) space & L1 speed!
+
+26
+00:07:24,817 --> 00:07:41,542
+Why Thompson NFA? Compiles k ≤ n atoms into states — rejects dead strings the instant curr = ∅!
+
+27
+00:07:41,842 --> 00:07:56,867
+Parallel Wave: Initial ε-closure activates {q0, q1, q2} simultaneously without branching recursion.
+
+28
+00:07:57,167 --> 00:08:21,567
+Exact Duality: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE · Early exit powers RE2 & Rust regex!
+
+29
+00:08:22,383 --> 00:08:37,058
+Evolution on Backtrack Bomb: Naive (824 calls) → Memo DFS (61 calls, −92.6% work!).
+
+30
+00:08:37,358 --> 00:08:56,233
+2D DP (81 ops) → 1D Rolling (21 B L1 cache) → Thompson NFA (50 ops + early exit).
+
+31
+00:08:56,533 --> 00:09:11,433
 Rule of Thumb: 1D Rolling DP (interviews/L1) · byte[][] Memo (sparse) · Thompson NFA (streaming).

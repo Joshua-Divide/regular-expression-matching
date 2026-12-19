@@ -2,9 +2,9 @@
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "totalFrames": 12676,
-  "totalSeconds": 422.533,
-  "totalTimeLabel": "7:03",
+  "totalFrames": 16560,
+  "totalSeconds": 552.0,
+  "totalTimeLabel": "9:12",
   "acts": [
     {
       "id": "act01",
@@ -50,9 +50,9 @@
       "desc": "Fusing x* into indivisible atoms, greedy yield-back, empty Row 0, and backtrack traps.",
       "audioFile": "audio/act02.wav",
       "startFrame": 1121,
-      "durationFrames": 1436,
+      "durationFrames": 1522,
       "startSec": 37.367,
-      "durationSec": 47.867,
+      "durationSec": 50.733,
       "beats": [
         {
           "index": 0,
@@ -74,21 +74,95 @@
           "index": 2,
           "caption": "Empty cascades (\"b\" vs \"a*c*b\") & repeated stars prove local greedy decisions fail.",
           "localStartSec": 28.75,
-          "localEndSec": 47.3,
+          "localEndSec": 50.175,
           "localStartFrame": 863,
-          "localEndFrame": 1419
+          "localEndFrame": 1505
+        }
+      ]
+    },
+    {
+      "id": "act03_examples",
+      "number": 3,
+      "title": "Subtle Examples & Multi-Star Bridges",
+      "desc": "Interleaved stars (aaca), full zero-copy yield-back (aa/a*aa), dot-star yield (bbbba), and dual anchors.",
+      "audioFile": "audio/act03_examples.wav",
+      "startFrame": 2643,
+      "durationFrames": 1923,
+      "startSec": 88.1,
+      "durationSec": 64.1,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Interleaved Stars: \"aaca\" vs \"ab*a*c*a\" \u2192 TRUE (b* = 0\u00d7, a* = 1\u00d7, c* = 1\u00d7, literal 'a').",
+          "localStartSec": 0.25,
+          "localEndSec": 17.625,
+          "localStartFrame": 8,
+          "localEndFrame": 529
+        },
+        {
+          "index": 1,
+          "caption": "Full Zero-Yield: \"aa\" vs \"a*aa\" (a* = 0\u00d7) \u00b7 \"bbbba\" vs \".*a*a\" (.* = \"bbbb\", a* = 0\u00d7).",
+          "localStartSec": 17.925,
+          "localEndSec": 40.475,
+          "localStartFrame": 538,
+          "localEndFrame": 1214
+        },
+        {
+          "index": 2,
+          "caption": "Wildcard Bridges & Dual Paths: \"abcde\" vs \"a.*c.*e\" \u00b7 \"abbc\" vs \"a.*b*c\" (2 valid paths!).",
+          "localStartSec": 40.775,
+          "localEndSec": 63.55,
+          "localStartFrame": 1223,
+          "localEndFrame": 1906
+        }
+      ]
+    },
+    {
+      "id": "act04_edgecases",
+      "number": 4,
+      "title": "Tricky Edge Cases & Submission Traps",
+      "desc": "Chained post-EOF stars (a/ab*c*), dot-star suffix trap, min-length dots, and Mississippi FALSE\u2194TRUE.",
+      "audioFile": "audio/act04_edgecases.wav",
+      "startFrame": 4566,
+      "durationFrames": 1875,
+      "startSec": 152.2,
+      "durationSec": 62.5,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Post-EOF Trap: \"a\" vs \"ab*c*\" \u2192 TRUE (trailing b* and c* both skip 0\u00d7 after s ends!).",
+          "localStartSec": 0.25,
+          "localEndSec": 17.75,
+          "localStartFrame": 8,
+          "localEndFrame": 532
+        },
+        {
+          "index": 1,
+          "caption": "Mandatory Anchors: \"ab\" vs \".*c\" \u2192 FALSE \u00b7 \"a\" vs \".*..a*\" \u2192 FALSE (requires |s| \u2265 2).",
+          "localStartSec": 18.05,
+          "localEndSec": 38.575,
+          "localStartFrame": 542,
+          "localEndFrame": 1157
+        },
+        {
+          "index": 2,
+          "caption": "Mississippi Flip: \"mis*is*p*.\" \u2192 FALSE (missing 'i')  vs  \"mis*is*ip*.\" \u2192 TRUE!",
+          "localStartSec": 38.875,
+          "localEndSec": 61.95,
+          "localStartFrame": 1166,
+          "localEndFrame": 1858
         }
       ]
     },
     {
       "id": "act03",
-      "number": 3,
+      "number": 5,
       "title": "Method 1: Naive Recursion Tree",
       "desc": "Our first exact algorithm \u2014 and why overlapping subtrees explode to O(2^(m+n)).",
       "audioFile": "audio/act03.wav",
-      "startFrame": 2557,
+      "startFrame": 6441,
       "durationFrames": 1537,
-      "startSec": 85.233,
+      "startSec": 214.7,
       "durationSec": 51.233,
       "beats": [
         {
@@ -119,13 +193,13 @@
     },
     {
       "id": "act04",
-      "number": 4,
+      "number": 6,
       "title": "Method 2: Top-Down byte[][] Memo",
       "desc": "Does caching improve it? Collapsing 824 calls into 61 with zero-boxing byte[][].",
       "audioFile": "audio/act04.wav",
-      "startFrame": 4094,
+      "startFrame": 7978,
       "durationFrames": 1533,
-      "startSec": 136.467,
+      "startSec": 265.933,
       "durationSec": 51.1,
       "beats": [
         {
@@ -156,13 +230,13 @@
     },
     {
       "id": "act05",
-      "number": 5,
+      "number": 7,
       "title": "Method 3: Bottom-Up 2D DP",
       "desc": "Eliminating recursion overhead with a clean iterative prefix matrix and exact arrows.",
       "audioFile": "audio/act05.wav",
-      "startFrame": 5627,
+      "startFrame": 9511,
       "durationFrames": 2139,
-      "startSec": 187.567,
+      "startSec": 317.033,
       "durationSec": 71.3,
       "beats": [
         {
@@ -201,13 +275,13 @@
     },
     {
       "id": "act06",
-      "number": 6,
+      "number": 8,
       "title": "Method 4: 1D Space-Optimized DP",
       "desc": "Why folding the 2D table into a single L1-cache row improves space to O(n).",
       "audioFile": "audio/act06.wav",
-      "startFrame": 7766,
+      "startFrame": 11650,
       "durationFrames": 1687,
-      "startSec": 258.867,
+      "startSec": 388.333,
       "durationSec": 56.233,
       "beats": [
         {
@@ -238,13 +312,13 @@
     },
     {
       "id": "act07",
-      "number": 7,
+      "number": 9,
       "title": "Method 5: Thompson NFA Automaton",
       "desc": "Why real regex engines (RE2, Rust) compile patterns into parallel state machines.",
       "audioFile": "audio/act07.wav",
-      "startFrame": 9453,
+      "startFrame": 13337,
       "durationFrames": 1727,
-      "startSec": 315.1,
+      "startSec": 444.567,
       "durationSec": 57.567,
       "beats": [
         {
@@ -275,13 +349,13 @@
     },
     {
       "id": "act08",
-      "number": 8,
+      "number": 10,
       "title": "All 5 Methods Compared",
       "desc": "Every algorithmic leap's exact speedup, memory footprint, and when to pick each.",
       "audioFile": "audio/act08.wav",
-      "startFrame": 11180,
+      "startFrame": 15064,
       "durationFrames": 1496,
-      "startSec": 372.667,
+      "startSec": 502.133,
       "durationSec": 49.867,
       "beats": [
         {

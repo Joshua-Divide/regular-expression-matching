@@ -1,19 +1,18 @@
 """
 Kokoro-82M TTS + Beat-Synced 30fps Timeline & Subtitles (VTT + SRT)
-for the Fluid Motion Cinema Remotion Explainer — Regular Expression Matching (LC 10).
+for the 10-Act Warm Slate Atelier Motion Cinema Remotion Explainer — LC 10.
 
-8 Continuously Morphing Acts covering:
-  1. The Problem & Simple Cases (Full-String Anchoring, Basic Star, Dot Wildcard)
-  2. Atomic x* Quantifiers & Why Greedy Fails (Yield-Back, Row-0 Cascade, Backtrack Bomb)
-  3. Method 1 — Naive Recursion Tree (First Clean Idea & Why It Explodes to O(2^(m+n)))
-  4. Method 2 — Top-Down byte[][] Memo DFS (Why Caching Crushes 824 -> 61 Calls)
-  5. Method 3 — Bottom-Up 2D DP (Removing Recursion Stack & Exact Prefix Arrows)
-  6. Method 4 — 1D Rolling DP (Why Folding to O(n) Fits a Single L1 Cache Line)
-  7. Method 5 — Thompson NFA Automaton (Why Production Engines Stream & Early-Exit)
-  8. All 5 Methods Compared (Every Leap's Exact Gain & Engineering Choice Guide)
-
-Run with Python 3.11 (where kokoro & soundfile are installed):
-    C:\\Users\\Divid\\AppData\\Local\\Programs\\Python\\Python311\\python.exe video/generate_tts.py
+10 Continuously Morphing Acts covering:
+  1. The Problem & Simple Cases
+  2. Atomic x* & Why Greedy Fails
+  3. Subtle Examples: Interleaved Stars, Zero-Yield & Wildcard Bridges (NEW)
+  4. Edge-Case Traps: Post-EOF Stars, Suffix/Min-Length & Mississippi (NEW)
+  5. Method 1 — Naive Recursion Tree
+  6. Method 2 — Top-Down byte[][] Memo
+  7. Method 3 — Bottom-Up 2D DP
+  8. Method 4 — 1D Space-Optimized DP
+  9. Method 5 — Thompson NFA Automaton
+ 10. All 5 Methods Compared
 """
 
 from __future__ import annotations
@@ -97,10 +96,74 @@ ACTS = [
             {
                 "spoken": (
                     "Now add empty-string cascades like b against a star c star b, where both leading stars collapse to zero copies, "
-                    "plus mississippi and repeated stars like a star a star a star c — you cannot decide locally how many copies to take. "
-                    "We need to explore both choices systematically."
+                    "plus repeated stars like a star a star a star c — you cannot decide locally how many copies to take. "
+                    "Before jumping into algorithms, let us sharpen our intuition on seven classic examples and edge-case traps."
                 ),
                 "caption": "Empty cascades (\"b\" vs \"a*c*b\") & repeated stars prove local greedy decisions fail.",
+            },
+        ],
+    },
+    {
+        "id": "act03_examples",
+        "title": "Subtle Examples & Multi-Star Bridges",
+        "desc": "Interleaved stars (aaca), full zero-copy yield-back (aa/a*aa), dot-star yield (bbbba), and dual anchors.",
+        "beats": [
+            {
+                "spoken": (
+                    "Look at this famous submission trap: a a c a against a, b star, a star, c star, a. "
+                    "At first glance b star looks broken, yet b star simply vanishes for zero copies, a star takes one a, "
+                    "c star takes one c, and the trailing literal a locks in true!"
+                ),
+                "caption": "Interleaved Stars: \"aaca\" vs \"ab*a*c*a\" → TRUE (b* = 0×, a* = 1×, c* = 1×, literal 'a').",
+            },
+            {
+                "spoken": (
+                    "Now push yield-back to its extreme: a a against a star a a. "
+                    "Even though a star could match both a's, it must yield every single copy and take zero, "
+                    "so the two mandatory trailing literals survive. Same story on b b b b a against dot star a star a: "
+                    "dot star eats four b's, a star takes zero, and the final literal a finishes cleanly."
+                ),
+                "caption": "Full Zero-Yield: \"aa\" vs \"a*aa\" (a* = 0×) · \"bbbba\" vs \".*a*a\" (.* = \"bbbb\", a* = 0×).",
+            },
+            {
+                "spoken": (
+                    "What about multiple wildcards or overlapping paths? In a b c d e against a dot star c dot star e, "
+                    "the middle literal c acts as a bridge splitting the two wildcards cleanly. "
+                    "And in a b b c against a dot star b star c, two completely valid decompositions exist — "
+                    "our algorithms will merge duplicate paths into one clean boolean state."
+                ),
+                "caption": "Wildcard Bridges & Dual Paths: \"abcde\" vs \"a.*c.*e\" · \"abbc\" vs \"a.*b*c\" (2 valid paths!).",
+            },
+        ],
+    },
+    {
+        "id": "act04_edgecases",
+        "title": "Tricky Edge Cases & Submission Traps",
+        "desc": "Chained post-EOF stars (a/ab*c*), dot-star suffix trap, min-length dots, and Mississippi FALSE↔TRUE.",
+        "beats": [
+            {
+                "spoken": (
+                    "Now watch four edge cases that break almost every first attempt. "
+                    "First, chained post-EOF stars: a against a b star c star. "
+                    "Even after input string s has completely ended, both b star and c star must still cascade to zero copies to return true!"
+                ),
+                "caption": "Post-EOF Trap: \"a\" vs \"ab*c*\" → TRUE (trailing b* and c* both skip 0× after s ends!).",
+            },
+            {
+                "spoken": (
+                    "Second, the dot-star suffix trap: a b against dot star c returns false because dot star cannot erase a mandatory literal c. "
+                    "Third, the minimum-length dot trap: a against dot star dot dot a star returns false — "
+                    "no matter how many stars surround them, two unstarred dots strictly demand at least two characters."
+                ),
+                "caption": "Mandatory Anchors: \"ab\" vs \".*c\" → FALSE · \"a\" vs \".*..a*\" → FALSE (requires |s| ≥ 2).",
+            },
+            {
+                "spoken": (
+                    "Finally, the legendary Mississippi trap! Against m i s star i s star p star dot, every path dies right after m i s s i s s "
+                    "because one literal i is missing before p star. Restore that single i, and the exact same match flips from false to true! "
+                    "Now let us build all five algorithms that solve every one of these edge cases cleanly."
+                ),
+                "caption": "Mississippi Flip: \"mis*is*p*.\" → FALSE (missing 'i')  vs  \"mis*is*ip*.\" → TRUE!",
             },
         ],
     },
@@ -427,7 +490,7 @@ def main() -> None:
             }
         )
 
-        print(f"  [{idx}/8] {act_id}.wav -> {act_dur_s:5.2f}s ({dur_frames:4d} frames @ {FPS}fps)  starts {fmt_mmss(act_start_s)}")
+        print(f"  [{idx}/{len(ACTS)}] {act_id}.wav -> {act_dur_s:5.2f}s ({dur_frames:4d} frames @ {FPS}fps)  starts {fmt_mmss(act_start_s)}")
         global_frame += dur_frames
 
     total_sec = global_frame / FPS

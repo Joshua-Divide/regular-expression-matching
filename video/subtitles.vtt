@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:05.513
+Regular expression matching asks if a pattern covers an entire string.
+
+00:00:05.513 --> 00:00:12.512
+Dot matches any single character, while star repeats its preceding element zero or more times.
+
+00:00:12.512 --> 00:00:17.874
+Crucially, star never stands alone: c star and a star are atomic tokens.
+
+00:00:17.874 --> 00:00:25.320
+For a a b, c star takes zero copies, a star consumes two a's, and literal b finishes the full match.
+
+00:00:26.270 --> 00:00:28.432
+Why does greedy matching fail?
+
+00:00:28.432 --> 00:00:36.718
+On triple a against a star a, a greedy scan lets a star swallow all three characters, starving the final literal a.
+
+00:00:36.718 --> 00:00:41.761
+Instead, a star must yield one a back so the trailing literal matches.
+
+00:00:41.761 --> 00:00:47.165
+Therefore we must track both zero-skip and consume branches simultaneously.
+
+00:00:48.115 --> 00:00:54.472
+In bottom-up DP, cell i j asks whether prefix s of length i matches pattern prefix j.
+
+00:00:54.472 --> 00:01:01.352
+Empty matches empty, so zero zero is true, while column zero is false for non-empty strings.
+
+00:01:01.352 --> 00:01:12.195
+Watch row zero closely: whenever pattern hits a star, taking zero copies inherits true from two columns left, cascading across c star and a star.
+
+00:01:13.148 --> 00:01:18.320
+Inside the matrix, every Kleene star evaluates a two-branch OR gate.
+
+00:01:18.320 --> 00:01:24.100
+At cell one four, Branch A drops a star by reading two columns left — false.
+
+00:01:24.100 --> 00:01:28.663
+Branch B confirms a matches a, then reads one row up — true.
+
+00:01:28.663 --> 00:01:36.268
+False or true yields true, and completing the grid traces a verified emerald path in m times n time.
+
+00:01:37.218 --> 00:01:45.802
+Because row i only needs row i minus one and two steps left, we collapse the grid into one array of size n plus one.
+
+00:01:45.802 --> 00:01:52.536
+Temp saves the cell above before overwriting, while prev diag carries the diagonal forward.
+
+00:01:52.536 --> 00:02:00.823
+Always overwrite mismatches with false so stale trues never leak — shrinking memory into a single L1 cache line.
+
+00:02:01.785 --> 00:02:13.141
+Without memoization, chained stars like four a stars ending in c trigger catastrophic backtracking, re-solving identical suffixes hundreds or millions of times.
+
+00:02:13.141 --> 00:02:24.000
+Caching every suffix pair in a primitive byte matrix turns repeated branches into O of one cache hits, cutting calls to at most m plus one by n plus one.
+
+00:02:24.952 --> 00:02:29.436
+Finally, regex matching is equivalent to a Thompson NFA.
+
+00:02:29.436 --> 00:02:34.562
+Each star becomes a self-loop plus a free dashed epsilon bypass.
+
+00:02:34.562 --> 00:02:42.410
+Initial epsilon closure activates q zero, q one, and q two in parallel — mirroring row zero of DP.
+
+00:02:42.410 --> 00:02:49.297
+Consuming a, a, then b steps cleanly into accept state q three with zero backtracking.

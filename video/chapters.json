@@ -1,7 +1,7 @@
 {
   "fps": 30,
-  "totalDuration": 552.0,
-  "totalTimeLabel": "9:12",
+  "totalDuration": 1031.1,
+  "totalTimeLabel": "17:11",
   "chapters": [
     {
       "id": "act01",
@@ -32,56 +32,120 @@
       "title": "4. Tricky Edge Cases & Submission Traps",
       "desc": "Chained post-EOF stars (a/ab*c*), dot-star suffix trap, min-length dots, and Mississippi FALSE\u2194TRUE.",
       "start": 152.2,
-      "duration": 62.5,
+      "duration": 57.7,
       "timeLabel": "2:32"
     },
     {
+      "id": "act05_contrasts",
+      "title": "5. Contrasting Principles: Dots, Anchors & Stars",
+      "desc": "Side-by-side contrasts: '.' vs '.*' (xyz/..., xy/..., xy/.*.), anchoring ('abcd'/'d*'), and redundant stars.",
+      "start": 209.9,
+      "duration": 63.1,
+      "timeLabel": "3:30"
+    },
+    {
+      "id": "act06_mental_model",
+      "title": "6. Monotonic Order & The 2-Rule Mental Model",
+      "desc": "Why 'aba'/'a*b*' fails while 'abab'/'a*b*a*b*' succeeds, heterogeneous 'acbb'/'a.*b', and the universal 2-rule model.",
+      "start": 273.0,
+      "duration": 66.67,
+      "timeLabel": "4:33"
+    },
+    {
+      "id": "act07_deep_walkthroughs",
+      "title": "7. Deep Multi-Star Walkthroughs",
+      "desc": "Coordinating 4+ star atoms: 'aabcbcb'/'a*.*b*c*b', interior anchor 'abcbccba'/'a.*b*c.*a', and 'aaaab'/'a*a*b*c*b'.",
+      "start": 339.67,
+      "duration": 61.07,
+      "timeLabel": "5:40"
+    },
+    {
+      "id": "act08_false_positives",
+      "title": "8. Deceptive False Positives & Boundary Traps",
+      "desc": "Cases that look true at a glance: 'aaab'/'a*b*a', min-length trios, 'caab'/'a*b', and trailing orphan 'abbc'/'a*b*d*'.",
+      "start": 400.73,
+      "duration": 60.43,
+      "timeLabel": "6:41"
+    },
+    {
+      "id": "act09_live_dp_example2",
+      "title": "9. Hands-On DP Matrix II: Greedy Yield-Back",
+      "desc": "Full 4x4 2D DP grid trace on 'aaa' vs 'a*a' proving how diagonal dp[2][2] -> dp[3][3] yields one 'a' back.",
+      "start": 461.17,
+      "duration": 52.6,
+      "timeLabel": "7:41"
+    },
+    {
+      "id": "act10_live_dp_example3",
+      "title": "10. Hands-On DP Matrix III: Post-EOF vs Suffix Kill",
+      "desc": "Side-by-side live DP matrices contrasting 'a' vs 'ab*c*' (Row 1 cascade) against 'ab' vs '.*c' (dead last column).",
+      "start": 513.77,
+      "duration": 54.8,
+      "timeLabel": "8:34"
+    },
+    {
       "id": "act03",
-      "title": "5. Method 1: Naive Recursion Tree",
+      "title": "11. Method 1: Naive Recursion Tree",
       "desc": "Our first exact algorithm \u2014 and why overlapping subtrees explode to O(2^(m+n)).",
-      "start": 214.7,
+      "start": 568.57,
       "duration": 51.23,
-      "timeLabel": "3:35"
+      "timeLabel": "9:29"
     },
     {
       "id": "act04",
-      "title": "6. Method 2: Top-Down byte[][] Memo",
+      "title": "12. Method 2: Top-Down byte[][] Memo",
       "desc": "Does caching improve it? Collapsing 824 calls into 61 with zero-boxing byte[][].",
-      "start": 265.93,
+      "start": 619.8,
       "duration": 51.1,
-      "timeLabel": "4:26"
+      "timeLabel": "10:20"
     },
     {
       "id": "act05",
-      "title": "7. Method 3: Bottom-Up 2D DP",
+      "title": "13. Method 3: Bottom-Up 2D DP",
       "desc": "Eliminating recursion overhead with a clean iterative prefix matrix and exact arrows.",
-      "start": 317.03,
+      "start": 670.9,
       "duration": 71.3,
-      "timeLabel": "5:17"
+      "timeLabel": "11:11"
     },
     {
       "id": "act06",
-      "title": "8. Method 4: 1D Space-Optimized DP",
+      "title": "14. Method 4: 1D Space-Optimized DP",
       "desc": "Why folding the 2D table into a single L1-cache row improves space to O(n).",
-      "start": 388.33,
+      "start": 742.2,
       "duration": 56.23,
-      "timeLabel": "6:28"
+      "timeLabel": "12:22"
     },
     {
       "id": "act07",
-      "title": "9. Method 5: Thompson NFA Automaton",
+      "title": "15. Method 5: Thompson NFA Automaton",
       "desc": "Why real regex engines (RE2, Rust) compile patterns into parallel state machines.",
-      "start": 444.57,
+      "start": 798.43,
       "duration": 57.57,
-      "timeLabel": "7:25"
+      "timeLabel": "13:18"
+    },
+    {
+      "id": "act16_nfa_vs_dp_live",
+      "title": "16. NFA Early-Exit & ReDoS Defense in Production",
+      "desc": "Live early-exit on 'abcd'/'d*' (1 step!) and 'mississippi' abort, plus why backtracking engines suffer ReDoS.",
+      "start": 856.0,
+      "duration": 65.73,
+      "timeLabel": "14:16"
+    },
+    {
+      "id": "act17_interview_pitfalls",
+      "title": "17. Top 5 Coding Bugs & Interview Mastery Guide",
+      "desc": "The 5 classic mistakes in LC 10 implementations (Row 0, off-by-one, 1D stale T\u2192F, boxing, NFA epsClose) and exact fixes.",
+      "start": 921.73,
+      "duration": 59.5,
+      "timeLabel": "15:22"
     },
     {
       "id": "act08",
-      "title": "10. All 5 Methods Compared",
+      "title": "18. All 5 Methods Compared",
       "desc": "Every algorithmic leap's exact speedup, memory footprint, and when to pick each.",
-      "start": 502.13,
+      "start": 981.23,
       "duration": 49.87,
-      "timeLabel": "8:22"
+      "timeLabel": "16:21"
     }
   ]
 }

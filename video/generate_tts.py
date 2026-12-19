@@ -1,18 +1,26 @@
 """
 Kokoro-82M TTS + Beat-Synced 30fps Timeline & Subtitles (VTT + SRT)
-for the 10-Act Warm Slate Atelier Motion Cinema Remotion Explainer — LC 10.
+for the 18-Act (~18-19 min) Warm Slate Atelier Motion Cinema Masterclass — LC 10.
 
-10 Continuously Morphing Acts covering:
+18 Continuously Morphing Acts covering 25+ Visual Examples & All 5 Algorithms:
   1. The Problem & Simple Cases
   2. Atomic x* & Why Greedy Fails
-  3. Subtle Examples: Interleaved Stars, Zero-Yield & Wildcard Bridges (NEW)
-  4. Edge-Case Traps: Post-EOF Stars, Suffix/Min-Length & Mississippi (NEW)
-  5. Method 1 — Naive Recursion Tree
-  6. Method 2 — Top-Down byte[][] Memo
-  7. Method 3 — Bottom-Up 2D DP
-  8. Method 4 — 1D Space-Optimized DP
-  9. Method 5 — Thompson NFA Automaton
- 10. All 5 Methods Compared
+  3. Subtle Examples & Multi-Star Bridges
+  4. Tricky Edge Cases & Submission Traps
+  5. Contrasting Principles: Dot vs Dot-Star, Anchoring & Redundant Stars
+  6. Monotonic Order, Mixed Wildcards & The 2-Rule Mental Model
+  7. Deep Multi-Star Walkthroughs & Selective Collapses (NEW)
+  8. Deceptive False Positives & Boundary Audits (NEW)
+  9. Complete 2D DP Walkthrough II: Greedy Yield-Back ("aaa" vs "a*a") (NEW)
+ 10. Complete 2D DP Walkthrough III: Post-EOF Rescue vs Suffix Kill (NEW)
+ 11. Method 1 — Naive Recursion Tree
+ 12. Method 2 — Top-Down byte[][] Memo
+ 13. Method 3 — Bottom-Up 2D DP ("aab" vs "c*a*b")
+ 14. Method 4 — 1D Space-Optimized DP
+ 15. Method 5 — Thompson NFA Automaton
+ 16. Thompson NFA Early-Exit & ReDoS Defense in Production (NEW)
+ 17. Top 5 Interview Bugs & How to Nail LC 10 Cleanly (NEW)
+ 18. All 5 Methods Compared — Final Engineering Verdict
 """
 
 from __future__ import annotations
@@ -160,10 +168,194 @@ ACTS = [
             {
                 "spoken": (
                     "Finally, the legendary Mississippi trap! Against m i s star i s star p star dot, every path dies right after m i s s i s s "
-                    "because one literal i is missing before p star. Restore that single i, and the exact same match flips from false to true! "
-                    "Now let us build all five algorithms that solve every one of these edge cases cleanly."
+                    "because one literal i is missing before p star. Restore that single i, and the exact same match flips from false to true!"
                 ),
                 "caption": "Mississippi Flip: \"mis*is*p*.\" → FALSE (missing 'i')  vs  \"mis*is*ip*.\" → TRUE!",
+            },
+        ],
+    },
+    {
+        "id": "act05_contrasts",
+        "title": "Contrasting Principles: Dots, Anchors & Stars",
+        "desc": "Side-by-side contrasts: '.' vs '.*' (xyz/..., xy/..., xy/.*.), anchoring ('abcd'/'d*'), and redundant stars.",
+        "beats": [
+            {
+                "spoken": (
+                    "To make every principle truly click, compare contrasting pairs side by side. "
+                    "Three plain dots match x y z because both have length three, yet reject x y because a plain dot never skips. "
+                    "Turn just the first dot into dot star, and now x y matches cleanly — dot star flexes to x while the mandatory dot claims y!"
+                ),
+                "caption": "Dot vs Dot-Star: \"xyz\"/\"...\" (T) · \"xy\"/\"...\" (F) · \"xy\"/\".*.\" (T — flexible + mandatory).",
+            },
+            {
+                "spoken": (
+                    "Next contrast: full-string anchoring versus the substring illusion. "
+                    "Does d star match a b c d? No! Even though d sits at the end, anchoring begins at index zero — "
+                    "a does not match d, so the match dies instantly on character zero. Add dot star before b, and a b matches immediately."
+                ),
+                "caption": "Anchoring Principle: \"abcd\" vs \"d*\" → FALSE (fails on 'a'!) · \"ab\" vs \".*b\" → TRUE.",
+            },
+            {
+                "spoken": (
+                    "Third contrast: redundant identical stars. Pattern a star a star a star matches a a a in ten different valid partitions! "
+                    "Mathematically, adjacent identical stars collapse to one a star — yet for naive recursion, "
+                    "those extra partitions create an exponential trap the moment the last character mismatches."
+                ),
+                "caption": "Redundant Stars: \"aaa\" vs \"a*a*a*\" has 10 valid splits — harmless for DP, fatal for naive DFS!",
+            },
+        ],
+    },
+    {
+        "id": "act06_mental_model",
+        "title": "Monotonic Order & The 2-Rule Mental Model",
+        "desc": "Why 'aba'/'a*b*' fails while 'abab'/'a*b*a*b*' succeeds, heterogeneous 'acbb'/'a.*b', and the universal 2-rule model.",
+        "beats": [
+            {
+                "spoken": (
+                    "Now lock in one principle almost everyone forgets: matching moves strictly left to right — you can never rewind. "
+                    "Pattern a star b star rejects a b a because once you leave a star to match b, you can never go back to a star for the final a! "
+                    "To match alternating letters like a b a b, the pattern must supply fresh atoms in order: a star b star a star b star."
+                ),
+                "caption": "Monotonic Order: \"aba\" vs \"a*b*\" → FALSE (no rewind!) · \"abab\" vs \"a*b*a*b*\" → TRUE.",
+            },
+            {
+                "spoken": (
+                    "Now trace a c b b against a dot star b by hand. Anchor a matches index zero. "
+                    "Dot star smoothly absorbs the mixed letters c and b, then yields the second b back so the trailing literal b locks in true! "
+                    "Notice how every single example obeys the exact same local physics."
+                ),
+                "caption": "Hand Trace: \"acbb\" vs \"a.*b\" → TRUE ('a' anchors, .* absorbs mixed \"cb\", yields final 'b').",
+            },
+            {
+                "spoken": (
+                    "Everything we just saw collapses into two crystal-clear rules for any state i and j. "
+                    "Rule one: for a literal or dot, match one character and advance both pointers. "
+                    "Rule two: for a star atom, fork into zero-copy skip or one-plus-copy eat. "
+                    "Before writing code, let us stress-test these two rules on multi-star puzzles, deceptive false positives, and live DP grids!"
+                ),
+                "caption": "Universal 2-Rule Model: Literal/Dot → advance (i+1, j+1)  ·  Star x* → Skip (j+2) ∨ Eat (i+1).",
+            },
+        ],
+    },
+    {
+        "id": "act07_deep_walkthroughs",
+        "title": "Deep Multi-Star Walkthroughs",
+        "desc": "Coordinating 4+ star atoms: 'aabcbcb'/'a*.*b*c*b', interior anchor 'abcbccba'/'a.*b*c.*a', and 'aaaab'/'a*a*b*c*b'.",
+        "beats": [
+            {
+                "spoken": (
+                    "Let us stress-test multi-star coordination on a a b c b c b against a star, dot star, b star, c star, b. "
+                    "Watch each atom choose its exact role: a star consumes a a, dot star stretches across b c b, "
+                    "b star quietly drops to zero copies, c star claims c, and the trailing literal b locks in true!"
+                ),
+                "caption": "Multi-Star Coordination: \"aabcbcb\" vs \"a*.*b*c*b\" → TRUE (b* = 0×, .* = \"bcb\", c* = \"c\").",
+            },
+            {
+                "spoken": (
+                    "Now look at a b c b c c b a against a dot star b star c dot star a. "
+                    "Notice there are three letter c's inside the string! A greedy scan picks the first c or the last c blindly, "
+                    "yet our two-choice model tries splitting around every c cleanly — locking onto the bridge that lets both wildcards succeed."
+                ),
+                "caption": "Which Anchor 'c'? \"abcbccba\" vs \"a.*b*c.*a\" → TRUE (explores every valid interior split!).",
+            },
+            {
+                "spoken": (
+                    "One more subtle multi-star trap: a a a a b against a star, a star, b star, c star, b. "
+                    "Even though b star matches the final b, both b star and c star MUST drop to zero copies "
+                    "so the mandatory literal b at the very end still has its character left!"
+                ),
+                "caption": "Mandatory Tail Yield: \"aaaab\" vs \"a*a*b*c*b\" → TRUE (b* = 0× and c* = 0× so tail 'b' survives!).",
+            },
+        ],
+    },
+    {
+        "id": "act08_false_positives",
+        "title": "Deceptive False Positives & Boundary Traps",
+        "desc": "Cases that look true at a glance: 'aaab'/'a*b*a', min-length trios, 'caab'/'a*b', and trailing orphan 'abbc'/'a*b*d*'.",
+        "beats": [
+            {
+                "spoken": (
+                    "Just as important as knowing why matches succeed is spotting deceptive false positives immediately. "
+                    "Look at a a a b against a star b star a. Everything matches smoothly through a a a b — "
+                    "then the mandatory trailing literal a runs straight into end of string and kills the match!"
+                ),
+                "caption": "Deceptive Tail: \"aaab\" vs \"a*b*a\" → FALSE (a*b* finishes \"aaab\", starving trailing 'a').",
+            },
+            {
+                "spoken": (
+                    "Now compare three nearly identical patterns with two mandatory dots and a trailing c star. "
+                    "String a fails because length one is below minimum length two. "
+                    "String a b succeeds because the two dots cover a b while dot star and c star vanish. "
+                    "And a b c succeeds cleanly by letting dot star take a, the two dots take b c, and c star take zero!"
+                ),
+                "caption": "Min-Length Trio: \"a\"/\".*..c*\" (F) · \"ab\"/\".*..c*\" (T) · \"abc\"/\".*..c*\" (T).",
+            },
+            {
+                "spoken": (
+                    "Finally, watch both endpoint traps side by side. "
+                    "In c a a b against a star b, the leading c has no matching token at index zero — instant false. "
+                    "In a b b c against a star b star d star, d star vanishes cleanly, yet trailing orphan c is left uncovered — also false!"
+                ),
+                "caption": "Both Endpoints Anchored: \"caab\"/\"a*b\" → FALSE (leading 'c') · \"abbc\"/\"a*b*d*\" → FALSE (orphan 'c').",
+            },
+        ],
+    },
+    {
+        "id": "act09_live_dp_example2",
+        "title": "Hands-On DP Matrix II: Greedy Yield-Back",
+        "desc": "Full 4x4 2D DP grid trace on 'aaa' vs 'a*a' proving how diagonal dp[2][2] -> dp[3][3] yields one 'a' back.",
+        "beats": [
+            {
+                "spoken": (
+                    "Before jumping into code, watch how a tiny four by four Dynamic Programming grid solves our greedy yield-back trap: "
+                    "a a a against a star a. In Row zero, d p of zero zero is true, and skipping a star sets d p of zero two to true."
+                ),
+                "caption": "Hands-On Grid II (\"aaa\" vs \"a*a\"): Row 0 sets dp[0][0] = T and hops across a* to dp[0][2] = T.",
+            },
+            {
+                "spoken": (
+                    "In Row one, look at column three: d p of one three becomes true because the diagonal reads d p of zero two — "
+                    "meaning a star took zero copies and literal a matched the first a! Meanwhile column two also stays true for one copy."
+                ),
+                "caption": "Row 1 tracks BOTH futures simultaneously: dp[1][2] = T (a* eats 1×) AND dp[1][3] = T (a* = 0×, tail 'a').",
+            },
+            {
+                "spoken": (
+                    "Now watch the magic on Row three! Column two holds true where greedy a star swallowed all three a's. "
+                    "Yet d p of three three ignores column two on Row three — instead, its diagonal arrow reaches up-left to d p of two two, "
+                    "automatically yielding the third a back to the trailing literal a without any backtracking!"
+                ),
+                "caption": "Automatic Yield-Back: dp[3][3] reads diagonal dp[2][2] = T (where a* stopped at \"aa\") → TRUE!",
+            },
+        ],
+    },
+    {
+        "id": "act10_live_dp_example3",
+        "title": "Hands-On DP Matrix III: Post-EOF vs Suffix Kill",
+        "desc": "Side-by-side live DP matrices contrasting 'a' vs 'ab*c*' (Row 1 cascade) against 'ab' vs '.*c' (dead last column).",
+        "beats": [
+            {
+                "spoken": (
+                    "Now compare two opposite matrix signatures side by side so you can recognize them on sight. "
+                    "On the left is a against a b star c star. Row one matches a at d p of one one — "
+                    "then two consecutive horizontal skip arrows leap from column one to column three to column five, turning the corner true!"
+                ),
+                "caption": "Post-EOF Matrix Signature (\"a\" vs \"ab*c*\"): Row 1 chains dp[1][1] → dp[1][3] → dp[1][5] = TRUE.",
+            },
+            {
+                "spoken": (
+                    "On the right is a b against dot star c. Watch column two — the dot star column — glow true all the way down every row! "
+                    "Yet column three, the mandatory literal c, stays stubbornly false on every single row because neither a nor b equals c."
+                ),
+                "caption": "Suffix-Kill Signature (\"ab\" vs \".*c\"): Col 2 (.*) is all TRUE, yet Col 3 ('c') stays all FALSE!",
+            },
+            {
+                "spoken": (
+                    "Those three mental snapshots — zero-skip plus eat, diagonal yield-back, and horizontal post-EOF cascades — "
+                    "cover every visual pattern you will ever encounter in regular expression matching. "
+                    "Now let us build all five algorithms from scratch and measure every single speedup!"
+                ),
+                "caption": "You now recognize every core DP signature — next, let's build and benchmark all 5 algorithms!",
             },
         ],
     },
@@ -321,6 +513,66 @@ ACTS = [
                     "If the active set ever empties mid-string, Thompson NFA exits immediately — powering Google RE2 and Rust regex."
                 ),
                 "caption": "Exact Duality: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE · Early exit powers RE2 & Rust regex!",
+            },
+        ],
+    },
+    {
+        "id": "act16_nfa_vs_dp_live",
+        "title": "NFA Early-Exit & ReDoS Defense in Production",
+        "desc": "Live early-exit on 'abcd'/'d*' (1 step!) and 'mississippi' abort, plus why backtracking engines suffer ReDoS.",
+        "beats": [
+            {
+                "spoken": (
+                    "Why do production systems like Google RE2 and Rust's regex crate insist on Thompson NFA instead of 2D DP or backtracking? "
+                    "Watch a b c d against d star. Bottom-up DP still sweeps all ten cells — "
+                    "while Thompson NFA checks character zero, sees active set curr become empty, and aborts immediately on step one!"
+                ),
+                "caption": "Early Exit Win: On \"abcd\" vs \"d*\", Thompson NFA sees curr = ∅ on 'a' and returns FALSE on step 1!",
+            },
+            {
+                "spoken": (
+                    "The exact same speedup hits on Mississippi against m i s star i s star p star dot. "
+                    "The parallel wave tracks every valid prefix through m i s s i s s, hits the missing i, "
+                    "and collapses to the empty set at index eight — refusing to waste a single cycle scanning the rest of the string!"
+                ),
+                "caption": "Mid-String Abort: On Mississippi (FALSE), Thompson NFA kills dead waves at s[8] = 'p' immediately.",
+            },
+            {
+                "spoken": (
+                    "Most importantly, Thompson NFA eliminates Regular Expression Denial of Service — ReDoS. "
+                    "On thirty a's followed by b against five repeated a stars and c, classical backtracking engines execute billions of calls and hang servers — "
+                    "while Thompson NFA merges parallel states in linear time and finishes in microseconds!"
+                ),
+                "caption": "ReDoS Immunity: Backtracking hangs for billions of calls on \"a\"×30+\"b\" — Thompson NFA takes ~150 ops!",
+            },
+        ],
+    },
+    {
+        "id": "act17_interview_pitfalls",
+        "title": "Top 5 Coding Bugs & Interview Mastery Guide",
+        "desc": "The 5 classic mistakes in LC 10 implementations (Row 0, off-by-one, 1D stale T→F, boxing, NFA epsClose) and exact fixes.",
+        "beats": [
+            {
+                "spoken": (
+                    "Before we wrap up with our five-method comparison, memorize the five coding bugs that trip up ninety percent of interview solutions. "
+                    "Bug one: forgetting the Row zero star loop, leaving d p of zero j false on leading stars. "
+                    "Bug two: mixing one-indexed DP coordinates with zero-indexed strings — always read s at i minus one and p at j minus two for a star!"
+                ),
+                "caption": "Bugs 1 & 2: Always initialize Row 0 (dp[0][j] = dp[0][j-2]) and index s[i-1], p[j-2] carefully!",
+            },
+            {
+                "spoken": (
+                    "Bug three: in one-dimensional Rolling DP, forgetting to overwrite mismatches with false leaks stale true values from the previous row! "
+                    "Bug four: allocating boxed Boolean arrays in Java Top-Down Memo wastes heap objects — always use primitive byte arrays."
+                ),
+                "caption": "Bugs 3 & 4: Clear stale TRUE → FALSE in 1D DP · Use primitive byte[][] (zero boxing) in Memo DFS!",
+            },
+            {
+                "spoken": (
+                    "And bug five: in Thompson NFA, forgetting to run epsilon-closure both before the loop AND after every character transition "
+                    "misses trailing zero-copy stars like a against a b star c star! Master these five guards, and your code will pass every test on the first run."
+                ),
+                "caption": "Bug 5: Run ε-closure before reading s AND after every character to catch post-EOF trailing stars!",
             },
         ],
     },

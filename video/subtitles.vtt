@@ -33,62 +33,134 @@ Post-EOF Trap: "a" vs "ab*c*" → TRUE (trailing b* and c* both skip 0× after s
 00:02:50.250 --> 00:03:10.775
 Mandatory Anchors: "ab" vs ".*c" → FALSE · "a" vs ".*..a*" → FALSE (requires |s| ≥ 2).
 
-00:03:11.075 --> 00:03:34.150
+00:03:11.075 --> 00:03:29.325
 Mississippi Flip: "mis*is*p*." → FALSE (missing 'i')  vs  "mis*is*ip*." → TRUE!
 
-00:03:34.950 --> 00:03:50.975
+00:03:30.150 --> 00:03:51.450
+Dot vs Dot-Star: "xyz"/"..." (T) · "xy"/"..." (F) · "xy"/".*." (T — flexible + mandatory).
+
+00:03:51.750 --> 00:04:11.250
+Anchoring Principle: "abcd" vs "d*" → FALSE (fails on 'a'!) · "ab" vs ".*b" → TRUE.
+
+00:04:11.550 --> 00:04:32.425
+Redundant Stars: "aaa" vs "a*a*a*" has 10 valid splits — harmless for DP, fatal for naive DFS!
+
+00:04:33.250 --> 00:04:56.175
+Monotonic Order: "aba" vs "a*b*" → FALSE (no rewind!) · "abab" vs "a*b*a*b*" → TRUE.
+
+00:04:56.475 --> 00:05:15.450
+Hand Trace: "acbb" vs "a.*b" → TRUE ('a' anchors, .* absorbs mixed "cb", yields final 'b').
+
+00:05:15.750 --> 00:05:39.100
+Universal 2-Rule Model: Literal/Dot → advance (i+1, j+1)  ·  Star x* → Skip (j+2) ∨ Eat (i+1).
+
+00:05:39.917 --> 00:06:01.792
+Multi-Star Coordination: "aabcbcb" vs "a*.*b*c*b" → TRUE (b* = 0×, .* = "bcb", c* = "c").
+
+00:06:02.092 --> 00:06:22.467
+Which Anchor 'c'? "abcbccba" vs "a.*b*c.*a" → TRUE (explores every valid interior split!).
+
+00:06:22.767 --> 00:06:40.167
+Mandatory Tail Yield: "aaaab" vs "a*a*b*c*b" → TRUE (b* = 0× and c* = 0× so tail 'b' survives!).
+
+00:06:40.983 --> 00:06:58.333
+Deceptive Tail: "aaab" vs "a*b*a" → FALSE (a*b* finishes "aaab", starving trailing 'a').
+
+00:06:58.633 --> 00:07:21.033
+Min-Length Trio: "a"/".*..c*" (F) · "ab"/".*..c*" (T) · "abc"/".*..c*" (T).
+
+00:07:21.333 --> 00:07:40.608
+Both Endpoints Anchored: "caab"/"a*b" → FALSE (leading 'c') · "abbc"/"a*b*d*" → FALSE (orphan 'c').
+
+00:07:41.417 --> 00:07:57.142
+Hands-On Grid II ("aaa" vs "a*a"): Row 0 sets dp[0][0] = T and hops across a* to dp[0][2] = T.
+
+00:07:57.442 --> 00:08:12.842
+Row 1 tracks BOTH futures simultaneously: dp[1][2] = T (a* eats 1×) AND dp[1][3] = T (a* = 0×, tail 'a').
+
+00:08:13.142 --> 00:08:33.192
+Automatic Yield-Back: dp[3][3] reads diagonal dp[2][2] = T (where a* stopped at "aa") → TRUE!
+
+00:08:34.017 --> 00:08:53.417
+Post-EOF Matrix Signature ("a" vs "ab*c*"): Row 1 chains dp[1][1] → dp[1][3] → dp[1][5] = TRUE.
+
+00:08:53.717 --> 00:09:09.742
+Suffix-Kill Signature ("ab" vs ".*c"): Col 2 (.*) is all TRUE, yet Col 3 ('c') stays all FALSE!
+
+00:09:10.042 --> 00:09:27.992
+You now recognize every core DP signature — next, let's build and benchmark all 5 algorithms!
+
+00:09:28.817 --> 00:09:44.842
 Method 1 (Naive Recursion): When p[j + 1] = '*', branch into 0× skip (j + 2) or 1+× eat (i + 1).
 
-00:03:51.275 --> 00:04:06.425
+00:09:45.142 --> 00:10:00.292
 Both choices explore every split — solving greedy yield-back & empty traps exactly.
 
-00:04:06.725 --> 00:04:25.375
+00:10:00.592 --> 00:10:19.242
 The Bottleneck: Only 90 unique (i, j) pairs exist, yet naive DFS explodes to 824 calls → O(2^(m+n)).
 
-00:04:26.183 --> 00:04:40.108
+00:10:20.050 --> 00:10:33.975
 Why Memoize? Store each solved (i, j) once in byte[][] memo (0 = unseen, +1 = T, -1 = F).
 
-00:04:40.408 --> 00:04:53.933
+00:10:34.275 --> 00:10:47.800
 O(1) Cache Hit: Reusing memo[1][2] prunes the entire duplicate subtree instantly.
 
-00:04:54.233 --> 00:05:16.458
+00:10:48.100 --> 00:11:10.325
 Massive Improvement: O(2^(m+n)) → O(m·n) · 824 → 61 calls (−92.6%) · 60% of table skipped!
 
-00:05:17.283 --> 00:05:35.108
+00:11:11.150 --> 00:11:28.975
 Why Bottom-Up 2D DP? Removes recursion stack overhead & builds prefixes in sequential memory order.
 
-00:05:35.408 --> 00:05:52.483
+00:11:29.275 --> 00:11:46.350
 Row 0 Cascade: dp[0][0] = TRUE, then dp[0][j] = dp[0][j - 2] hops across c* and a*.
 
-00:05:52.783 --> 00:06:09.458
+00:11:46.650 --> 00:12:03.325
 Star OR-Gate: dp[i][j] = dp[i][j - 2] (0× skip)  ∨  (match ∧ dp[i - 1][j]) (1+× eat).
 
-00:06:09.758 --> 00:06:27.783
+00:12:03.625 --> 00:12:21.650
 Notice the arrows: Row i ONLY reads Row i - 1 and Row i — earlier rows are never needed again!
 
-00:06:28.583 --> 00:06:46.658
+00:12:22.450 --> 00:12:40.525
 Why Fold to 1D? Drop O(m·n) space → optimal Θ(n) — ≤ 21 bytes fits in ONE L1 CPU cache line!
 
-00:06:46.958 --> 00:07:04.783
+00:12:40.825 --> 00:12:58.650
 In-Place Protocol: snapshot temp ← dp[j], compute dp[j] using prevDiag, then prevDiag ← temp.
 
-00:07:05.083 --> 00:07:24.008
+00:12:58.950 --> 00:13:17.875
 Critical 1D Guard: Explicitly clear stale TRUE → FALSE on mismatch. Optimal Θ(n) space & L1 speed!
 
-00:07:24.817 --> 00:07:41.542
+00:13:18.683 --> 00:13:35.408
 Why Thompson NFA? Compiles k ≤ n atoms into states — rejects dead strings the instant curr = ∅!
 
-00:07:41.842 --> 00:07:56.867
+00:13:35.708 --> 00:13:50.733
 Parallel Wave: Initial ε-closure activates {q0, q1, q2} simultaneously without branching recursion.
 
-00:07:57.167 --> 00:08:21.567
+00:13:51.033 --> 00:14:15.433
 Exact Duality: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE · Early exit powers RE2 & Rust regex!
 
-00:08:22.383 --> 00:08:37.058
+00:14:16.250 --> 00:14:38.925
+Early Exit Win: On "abcd" vs "d*", Thompson NFA sees curr = ∅ on 'a' and returns FALSE on step 1!
+
+00:14:39.225 --> 00:14:58.900
+Mid-String Abort: On Mississippi (FALSE), Thompson NFA kills dead waves at s[8] = 'p' immediately.
+
+00:14:59.200 --> 00:15:21.175
+ReDoS Immunity: Backtracking hangs for billions of calls on "a"×30+"b" — Thompson NFA takes ~150 ops!
+
+00:15:21.983 --> 00:15:45.558
+Bugs 1 & 2: Always initialize Row 0 (dp[0][j] = dp[0][j-2]) and index s[i-1], p[j-2] carefully!
+
+00:15:45.858 --> 00:16:02.833
+Bugs 3 & 4: Clear stale TRUE → FALSE in 1D DP · Use primitive byte[][] (zero boxing) in Memo DFS!
+
+00:16:03.133 --> 00:16:20.658
+Bug 5: Run ε-closure before reading s AND after every character to catch post-EOF trailing stars!
+
+00:16:21.483 --> 00:16:36.158
 Evolution on Backtrack Bomb: Naive (824 calls) → Memo DFS (61 calls, −92.6% work!).
 
-00:08:37.358 --> 00:08:56.233
+00:16:36.458 --> 00:16:55.333
 2D DP (81 ops) → 1D Rolling (21 B L1 cache) → Thompson NFA (50 ops + early exit).
 
-00:08:56.533 --> 00:09:11.433
+00:16:55.633 --> 00:17:10.533
 Rule of Thumb: 1D Rolling DP (interviews/L1) · byte[][] Memo (sparse) · Thompson NFA (streaming).

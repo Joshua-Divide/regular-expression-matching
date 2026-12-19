@@ -1,6 +1,6 @@
 # Regular Expression Matching (LC 10)
 
-Interactive 4-mode algorithm studio for **LeetCode 10: Regular Expression Matching**, built around a calm, uncompressed **3-compartment workspace** with **20 categorized edge-case presets**, live **Previous → Current → Up Next** step continuity, shareable URL hash state, and an embedded 10-act 30fps animated video explainer (`video/regex_matching_explainer.mp4`).
+Interactive 4-mode algorithm studio for **LeetCode 10: Regular Expression Matching**, built around a calm, uncompressed **3-compartment workspace** with **36 categorized edge-case presets**, live **Previous → Current → Up Next** step continuity, shareable URL hash state, and an embedded 18-act 30fps animated video masterclass (`video/regex_matching_explainer.mp4`, `17:11`).
 
 ---
 
@@ -44,30 +44,9 @@ The match must cover the **entire** input string `s` (not a partial substring).
 
 ---
 
-## 3. 20 Curated Edge-Case Presets
+## 3. 36 Curated Edge-Case Presets
 
-| Category | # | Preset | Input (`s`, `p`) | Expected | Core Concept / Trap Tested |
-| :--- | :---: | :--- | :--- | :---: | :--- |
-| **Core Rules** | 1 | Exact Length Mismatch | `s = "aa"`, `p = "a"` | `FALSE` | LC 10 Ex 1 — strict full-string anchoring |
-| **Core Rules** | 2 | Basic Star Expansion | `s = "aa"`, `p = "a*"` | `TRUE` | LC 10 Ex 2 — `0× → 1× → 2×` quantifier growth |
-| **Core Rules** | 3 | Wildcard Dot-Star | `s = "ab"`, `p = ".*"` | `TRUE` | LC 10 Ex 3 — `.*` absorbs heterogeneous characters |
-| **Core Rules** | 4 | Dot-Only Length Anchoring | `s = "xy"`, `p = "..."` | `FALSE` | Three unstarred dots demand length `3` (zero stars) |
-| **Star & Empty Traps** | 5 | Zero-Skip & Repeat | `s = "aab"`, `p = "c*a*b"` | `TRUE` | `c*` takes `0×` (`j - 2`) while `a*` consumes `"aa"` |
-| **Star & Empty Traps** | 6 | Row-0 Star Cascade | `s = "b"`, `p = "a*c*b"` | `TRUE` | Row 0 propagates `TRUE` across chained empty-matching stars |
-| **Star & Empty Traps** | 7 | Trailing Star Cleanup | `s = "a"`, `p = "ab*"` | `TRUE` | Skips trailing `b*` *after* input `s` is already exhausted |
-| **Star & Empty Traps** | 8 | Chained Post-EOF Stars | `s = "a"`, `p = "ab*c*"` | `TRUE` | Multiple consecutive trailing stars collapse after `i = m` |
-| **Star & Empty Traps** | 9 | Interleaved Star Puzzle | `s = "aaca"`, `p = "ab*a*c*a"` | `TRUE` | Classic LC 10 trap: `b* = 0×`, `a* = 1×`, `c* = 1×`, literal `'a'` |
-| **Greedy & Anchoring** | 10 | Greedy Failure (Yield-Back) | `s = "aaa"`, `p = "a*a"` | `TRUE` | Proves greedy fails; `a*` must yield one `'a'` to literal `'a'` |
-| **Greedy & Anchoring** | 11 | Dot-Star Suffix Trap | `s = "ab"`, `p = ".*c"` | `FALSE` | `.*` absorbs `"ab"`, yet trailing literal `'c'` kills the match |
-| **Greedy & Anchoring** | 12 | Minimum Length Dot Trap | `s = "a"`, `p = ".*..a*"` | `FALSE` | Two mandatory dots enforce minimum string length $\ge 2$ |
-| **Greedy & Anchoring** | 13 | Full Zero-Copy Yield-Back | `s = "aa"`, `p = "a*aa"` | `TRUE` | `a*` must surrender ALL copies (`0×`) for mandatory `"aa"` suffix |
-| **Greedy & Anchoring** | 14 | Instant Early-Exit Mismatch | `s = "abcd"`, `p = "d*"` | `FALSE` | Thompson NFA rejects on char `0` (`curr = ∅`) without scanning `"bcd"` |
-| **Wildcard & Multi-Star** | 15 | Dot-Star + Star Yield | `s = "bbbba"`, `p = ".*a*a"` | `TRUE` | `.*` eats `"bbbb"`, `a*` drops to `0×`, literal `'a'` anchors end |
-| **Wildcard & Multi-Star** | 16 | Double Dot-Star Bridge | `s = "abcde"`, `p = "a.*c.*e"` | `TRUE` | Middle literal `'c'` bridges two independent `.*` wildcards |
-| **Wildcard & Multi-Star** | 17 | Dual Valid Derivations | `s = "abbc"`, `p = "a.*b*c"` | `TRUE` | Two distinct valid paths merge into one DP / NFA boolean state |
-| **Stress & Backtracking** | 18 | Mississippi (False) | `s = "mississippi"`, `p = "mis*is*p*."` | `FALSE` | Missing literal `'i'` before `p*` kills all surviving paths |
-| **Stress & Backtracking** | 19 | Mississippi (True) | `s = "mississippi"`, `p = "mis*is*ip*."` | `TRUE` | Restoring literal `'i'` reopens full derivation (sparse Memo win) |
-| **Stress & Backtracking** | 20 | Backtrack Bomb | `s = "aaaaaaab"`, `p = "a*a*a*a*c"` | `FALSE` | Triggers $824$ naive calls ($13\times$ Memo's $61$) vs polynomial DP, Memo & NFA |
+All **36 presets** across 5 categories (`Core Rules`, `Star & Empty Traps`, `Greedy & Anchoring`, `Wildcard & Multi-Star`, `Stress & Backtracking`) are 1-click explorable inside Compartment 1 (`36 Edge Cases ▾`) and the Settings Studio (`S`), matching every single example walked through in the 18-act video (`"aa"/"a"`, `"aa"/"a*"`, `"ab"/".*"`, `"xy"/"..."`, `"xyz"/"..."`, `"xy"/".*."`, `"ab"/".*..c*"`, `"abc"/".*..c*"`, `"a"/".*..c*"`, `"aab"/"c*a*b"`, `"b"/"a*c*b"`, `"a"/"ab*"`, `"a"/"ab*c*"`, `"aaca"/"ab*a*c*a"`, `"abab"/"a*b*a*b*"`, `"abbc"/"a*b*d*"`, `"aaa"/"a*a"`, `"ab"/".*c"`, `"a"/".*..a*"`, `"aa"/"a*aa"`, `"abcd"/"d*"`, `"aba"/"a*b*"`, `"aaaab"/"a*a*b*c*b"`, `"aaab"/"a*b*a"`, `"caab"/"a*b"`, `"bbbba"/".*a*a"`, `"abcde"/"a.*c.*e"`, `"abbc"/"a.*b*c"`, `"aaa"/"a*a*a*"`, `"acbb"/"a.*b"`, `"aabcbcb"/"a*.*b*c*b"`, `"abcbccba"/"a.*b*c.*a"`, `"ab"/".*b"`, `"mississippi"` FALSE & TRUE, and `"aaaaaaab"/"a*a*a*a*c"` Backtrack Bomb).
 
 ---
 
@@ -253,7 +232,7 @@ npx serve .
 
 ## 8. Motion Explainer Video (Official Remotion + KaTeX + Kokoro-82M TTS)
 
-The repository includes a **30 fps 1080p 10-act Warm Slate Atelier fluid motion cinema explainer** (`video/regex_matching_explainer.mp4`, ~9m 12s) built natively with official `remotion` (`4.0.550`), real bundled `katex` (`0.19.1`) LaTeX math with strict semantic variable coloring, bundled editorial typography (`Newsreader`, `Plus Jakarta Sans`, `JetBrains Mono`), De Casteljau animated Bezier arrows, `-14 LUFS` normalized Kokoro-82M narration (`am_michael`) + MP3 fallback (`video/narration.mp3`), and WebVTT/SRT subtitles (`video/subtitles.vtt`, `video/subtitles.srt`) — playable right inside the web studio (`V` shortcut):
+The repository includes a **30 fps 1080p 18-act Warm Slate Atelier fluid motion cinema masterclass** (`video/regex_matching_explainer.mp4`, **17m 11s**, `30,933` frames) covering **25+ visual examples & hands-on DP matrix traces** plus **all 5 algorithms, ReDoS defense, and top 5 interview bugs**, built natively with official `remotion` (`4.0.550`), real bundled `katex` (`0.19.1`), bundled editorial typography (`Newsreader`, `Plus Jakarta Sans`, `JetBrains Mono`), De Casteljau animated Bezier arrows, `-14 LUFS` normalized Kokoro-82M narration (`am_michael`) + MP3 fallback (`video/narration.mp3`), and WebVTT/SRT subtitles (`video/subtitles.vtt`, `video/subtitles.srt`):
 
 | Act | Start | Topic & Core Visual Transformation |
 | :--- | :--- | :--- |
@@ -261,12 +240,20 @@ The repository includes a **30 fps 1080p 10-act Warm Slate Atelier fluid motion 
 | **02** | `0:37` | Atomic `x*` & Why Greedy Fails — physical token fusion (`"c*a*b"`), greedy yield-back rewind (`"aaa"/"a*a"`), and Row-0 cascades |
 | **03** | `1:28` | Subtle Examples & Multi-Star Bridges — `"aaca"/"ab*a*c*a"`, full zero-yield (`"aa"/"a*aa"`), `"bbbba"/".*a*a"`, `"abcde"/"a.*c.*e"`, and `"abbc"/"a.*b*c"` |
 | **04** | `2:32` | Tricky Edge Cases & Submission Traps — post-EOF `"a"/"ab*c*"`, suffix `"ab"/".*c"`, min-length `"a"/".*..a*"`, and the `"mississippi"` `FALSE ↔ TRUE` flip |
-| **05** | `3:35` | Method 1: Naive Recursion Tree — full 15-node hierarchical tree, duplicate equivalence arcs & why it explodes to `824` calls (`O(2^(m+n))`) |
-| **06** | `4:26` | Method 2: Top-Down `byte[][]` Memo — `O(1)` cache-hit beam physically collapsing duplicate subtrees (`824 → 61` calls, `60%` skipped) |
-| **07** | `5:17` | Method 3: Bottom-Up 2D DP — removing recursion stack, Row-0 skip arches, Star OR-Gate, emerald backtrack beam & row-dependency insight |
-| **08** | `6:28` | Method 4: 1D Space-Optimized DP — folding `m + 1` rows into ONE `21 B` L1-cache row, sliding `prevDiag`/`temp` registers & stale `T → F` guard |
-| **09** | `7:25` | Method 5: Thompson NFA Automaton — atoms morphing into circular states `q0..q3`, tangent self-loops, traveling stream orb, DP duality & RE2 early exit |
-| **10** | `8:22` | All 5 Methods Compared — animated log-scale Backtrack Bomb benchmarks, why every leap improves performance & engineering choice guide |
+| **05** | `3:30` | Contrasting Principles — `.` vs `.*` (`"xyz"/"..."`, `"xy"/"..."`, `"xy"/".*."`), anchoring (`"abcd"/"d*"`), and `10` redundant splits of `"a*a*a*"` |
+| **06** | `4:33` | Monotonic Order & 2-Rule Mental Model — `"aba"/"a*b*"` (`FALSE`) vs `"abab"/"a*b*a*b*"` (`TRUE`), hand-trace `"acbb"/"a.*b"`, and the universal 2-rule synthesis card |
+| **07** | `5:40` | Deep Multi-Star Walkthroughs — coordinating 4+ stars on `"aabcbcb"/"a*.*b*c*b"`, interior anchor `"abcbccba"/"a.*b*c.*a"`, and `"aaaab"/"a*a*b*c*b"` |
+| **08** | `6:41` | Deceptive False Positives & Boundary Traps — `"aaab"/"a*b*a"`, min-length trio (`".*..c*"`), leading `"caab"/"a*b"`, and trailing orphan `"abbc"/"a*b*d*"` |
+| **09** | `7:41` | Hands-On DP Matrix II: Greedy Yield-Back — full `4×4` live DP grid on `"aaa"/"a*a"` proving diagonal `dp[2][2] → dp[3][3]` yields one `'a'` back |
+| **10** | `8:34` | Hands-On DP Matrix III: Post-EOF vs Suffix Kill — side-by-side live DP matrices contrasting `"a"/"ab*c*"` against `"ab"/".*c"` |
+| **11** | `9:29` | Method 1: Naive Recursion Tree — full 15-node hierarchical tree, duplicate equivalence arcs & why it explodes to `824` calls (`O(2^(m+n))`) |
+| **12** | `10:20` | Method 2: Top-Down `byte[][]` Memo — `O(1)` cache-hit beam physically collapsing duplicate subtrees (`824 → 61` calls, `60%` skipped) |
+| **13** | `11:11` | Method 3: Bottom-Up 2D DP — removing recursion stack, Row-0 skip arches, Star OR-Gate, emerald backtrack beam & row-dependency insight |
+| **14** | `12:22` | Method 4: 1D Space-Optimized DP — folding `m + 1` rows into ONE `21 B` L1-cache row, sliding `prevDiag`/`temp` registers & stale `T → F` guard |
+| **15** | `13:18` | Method 5: Thompson NFA Automaton — atoms morphing into circular states `q0..q3`, tangent self-loops, traveling stream orb, DP duality & RE2 early exit |
+| **16** | `14:16` | NFA Early-Exit & ReDoS Defense — 1-step abort on `"abcd"/"d*"`, Mississippi mid-string kill & why RE2/Rust prevent exponential ReDoS hangs |
+| **17** | `15:22` | Top 5 Coding Bugs & Interview Guide — exact fixes for Row-0 miss, 1-index off-by-one, 1D stale `T→F`, Java `Boolean[][]` boxing & NFA `epsClose` |
+| **18** | `16:21` | All 5 Methods Compared — animated log-scale Backtrack Bomb benchmarks, why every leap improves performance & engineering choice guide |
 
 ### Reproducing the Remotion + Kokoro TTS Pipeline
 ```bash

@@ -2,9 +2,9 @@
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "totalFrames": 16560,
-  "totalSeconds": 552.0,
-  "totalTimeLabel": "9:12",
+  "totalFrames": 30933,
+  "totalSeconds": 1031.1,
+  "totalTimeLabel": "17:11",
   "acts": [
     {
       "id": "act01",
@@ -124,9 +124,9 @@
       "desc": "Chained post-EOF stars (a/ab*c*), dot-star suffix trap, min-length dots, and Mississippi FALSE\u2194TRUE.",
       "audioFile": "audio/act04_edgecases.wav",
       "startFrame": 4566,
-      "durationFrames": 1875,
+      "durationFrames": 1731,
       "startSec": 152.2,
-      "durationSec": 62.5,
+      "durationSec": 57.7,
       "beats": [
         {
           "index": 0,
@@ -148,21 +148,243 @@
           "index": 2,
           "caption": "Mississippi Flip: \"mis*is*p*.\" \u2192 FALSE (missing 'i')  vs  \"mis*is*ip*.\" \u2192 TRUE!",
           "localStartSec": 38.875,
-          "localEndSec": 61.95,
+          "localEndSec": 57.125,
           "localStartFrame": 1166,
-          "localEndFrame": 1858
+          "localEndFrame": 1714
+        }
+      ]
+    },
+    {
+      "id": "act05_contrasts",
+      "number": 5,
+      "title": "Contrasting Principles: Dots, Anchors & Stars",
+      "desc": "Side-by-side contrasts: '.' vs '.*' (xyz/..., xy/..., xy/.*.), anchoring ('abcd'/'d*'), and redundant stars.",
+      "audioFile": "audio/act05_contrasts.wav",
+      "startFrame": 6297,
+      "durationFrames": 1893,
+      "startSec": 209.9,
+      "durationSec": 63.1,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Dot vs Dot-Star: \"xyz\"/\"...\" (T) \u00b7 \"xy\"/\"...\" (F) \u00b7 \"xy\"/\".*.\" (T \u2014 flexible + mandatory).",
+          "localStartSec": 0.25,
+          "localEndSec": 21.55,
+          "localStartFrame": 8,
+          "localEndFrame": 646
+        },
+        {
+          "index": 1,
+          "caption": "Anchoring Principle: \"abcd\" vs \"d*\" \u2192 FALSE (fails on 'a'!) \u00b7 \"ab\" vs \".*b\" \u2192 TRUE.",
+          "localStartSec": 21.85,
+          "localEndSec": 41.35,
+          "localStartFrame": 656,
+          "localEndFrame": 1240
+        },
+        {
+          "index": 2,
+          "caption": "Redundant Stars: \"aaa\" vs \"a*a*a*\" has 10 valid splits \u2014 harmless for DP, fatal for naive DFS!",
+          "localStartSec": 41.65,
+          "localEndSec": 62.525,
+          "localStartFrame": 1250,
+          "localEndFrame": 1876
+        }
+      ]
+    },
+    {
+      "id": "act06_mental_model",
+      "number": 6,
+      "title": "Monotonic Order & The 2-Rule Mental Model",
+      "desc": "Why 'aba'/'a*b*' fails while 'abab'/'a*b*a*b*' succeeds, heterogeneous 'acbb'/'a.*b', and the universal 2-rule model.",
+      "audioFile": "audio/act06_mental_model.wav",
+      "startFrame": 8190,
+      "durationFrames": 2000,
+      "startSec": 273.0,
+      "durationSec": 66.667,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Monotonic Order: \"aba\" vs \"a*b*\" \u2192 FALSE (no rewind!) \u00b7 \"abab\" vs \"a*b*a*b*\" \u2192 TRUE.",
+          "localStartSec": 0.25,
+          "localEndSec": 23.175,
+          "localStartFrame": 8,
+          "localEndFrame": 695
+        },
+        {
+          "index": 1,
+          "caption": "Hand Trace: \"acbb\" vs \"a.*b\" \u2192 TRUE ('a' anchors, .* absorbs mixed \"cb\", yields final 'b').",
+          "localStartSec": 23.475,
+          "localEndSec": 42.45,
+          "localStartFrame": 704,
+          "localEndFrame": 1274
+        },
+        {
+          "index": 2,
+          "caption": "Universal 2-Rule Model: Literal/Dot \u2192 advance (i+1, j+1)  \u00b7  Star x* \u2192 Skip (j+2) \u2228 Eat (i+1).",
+          "localStartSec": 42.75,
+          "localEndSec": 66.1,
+          "localStartFrame": 1282,
+          "localEndFrame": 1983
+        }
+      ]
+    },
+    {
+      "id": "act07_deep_walkthroughs",
+      "number": 7,
+      "title": "Deep Multi-Star Walkthroughs",
+      "desc": "Coordinating 4+ star atoms: 'aabcbcb'/'a*.*b*c*b', interior anchor 'abcbccba'/'a.*b*c.*a', and 'aaaab'/'a*a*b*c*b'.",
+      "audioFile": "audio/act07_deep_walkthroughs.wav",
+      "startFrame": 10190,
+      "durationFrames": 1832,
+      "startSec": 339.667,
+      "durationSec": 61.067,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Multi-Star Coordination: \"aabcbcb\" vs \"a*.*b*c*b\" \u2192 TRUE (b* = 0\u00d7, .* = \"bcb\", c* = \"c\").",
+          "localStartSec": 0.25,
+          "localEndSec": 22.125,
+          "localStartFrame": 8,
+          "localEndFrame": 664
+        },
+        {
+          "index": 1,
+          "caption": "Which Anchor 'c'? \"abcbccba\" vs \"a.*b*c.*a\" \u2192 TRUE (explores every valid interior split!).",
+          "localStartSec": 22.425,
+          "localEndSec": 42.8,
+          "localStartFrame": 673,
+          "localEndFrame": 1284
+        },
+        {
+          "index": 2,
+          "caption": "Mandatory Tail Yield: \"aaaab\" vs \"a*a*b*c*b\" \u2192 TRUE (b* = 0\u00d7 and c* = 0\u00d7 so tail 'b' survives!).",
+          "localStartSec": 43.1,
+          "localEndSec": 60.5,
+          "localStartFrame": 1293,
+          "localEndFrame": 1815
+        }
+      ]
+    },
+    {
+      "id": "act08_false_positives",
+      "number": 8,
+      "title": "Deceptive False Positives & Boundary Traps",
+      "desc": "Cases that look true at a glance: 'aaab'/'a*b*a', min-length trios, 'caab'/'a*b', and trailing orphan 'abbc'/'a*b*d*'.",
+      "audioFile": "audio/act08_false_positives.wav",
+      "startFrame": 12022,
+      "durationFrames": 1813,
+      "startSec": 400.733,
+      "durationSec": 60.433,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Deceptive Tail: \"aaab\" vs \"a*b*a\" \u2192 FALSE (a*b* finishes \"aaab\", starving trailing 'a').",
+          "localStartSec": 0.25,
+          "localEndSec": 17.6,
+          "localStartFrame": 8,
+          "localEndFrame": 528
+        },
+        {
+          "index": 1,
+          "caption": "Min-Length Trio: \"a\"/\".*..c*\" (F) \u00b7 \"ab\"/\".*..c*\" (T) \u00b7 \"abc\"/\".*..c*\" (T).",
+          "localStartSec": 17.9,
+          "localEndSec": 40.3,
+          "localStartFrame": 537,
+          "localEndFrame": 1209
+        },
+        {
+          "index": 2,
+          "caption": "Both Endpoints Anchored: \"caab\"/\"a*b\" \u2192 FALSE (leading 'c') \u00b7 \"abbc\"/\"a*b*d*\" \u2192 FALSE (orphan 'c').",
+          "localStartSec": 40.6,
+          "localEndSec": 59.875,
+          "localStartFrame": 1218,
+          "localEndFrame": 1796
+        }
+      ]
+    },
+    {
+      "id": "act09_live_dp_example2",
+      "number": 9,
+      "title": "Hands-On DP Matrix II: Greedy Yield-Back",
+      "desc": "Full 4x4 2D DP grid trace on 'aaa' vs 'a*a' proving how diagonal dp[2][2] -> dp[3][3] yields one 'a' back.",
+      "audioFile": "audio/act09_live_dp_example2.wav",
+      "startFrame": 13835,
+      "durationFrames": 1578,
+      "startSec": 461.167,
+      "durationSec": 52.6,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Hands-On Grid II (\"aaa\" vs \"a*a\"): Row 0 sets dp[0][0] = T and hops across a* to dp[0][2] = T.",
+          "localStartSec": 0.25,
+          "localEndSec": 15.975,
+          "localStartFrame": 8,
+          "localEndFrame": 479
+        },
+        {
+          "index": 1,
+          "caption": "Row 1 tracks BOTH futures simultaneously: dp[1][2] = T (a* eats 1\u00d7) AND dp[1][3] = T (a* = 0\u00d7, tail 'a').",
+          "localStartSec": 16.275,
+          "localEndSec": 31.675,
+          "localStartFrame": 488,
+          "localEndFrame": 950
+        },
+        {
+          "index": 2,
+          "caption": "Automatic Yield-Back: dp[3][3] reads diagonal dp[2][2] = T (where a* stopped at \"aa\") \u2192 TRUE!",
+          "localStartSec": 31.975,
+          "localEndSec": 52.025,
+          "localStartFrame": 959,
+          "localEndFrame": 1561
+        }
+      ]
+    },
+    {
+      "id": "act10_live_dp_example3",
+      "number": 10,
+      "title": "Hands-On DP Matrix III: Post-EOF vs Suffix Kill",
+      "desc": "Side-by-side live DP matrices contrasting 'a' vs 'ab*c*' (Row 1 cascade) against 'ab' vs '.*c' (dead last column).",
+      "audioFile": "audio/act10_live_dp_example3.wav",
+      "startFrame": 15413,
+      "durationFrames": 1644,
+      "startSec": 513.767,
+      "durationSec": 54.8,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Post-EOF Matrix Signature (\"a\" vs \"ab*c*\"): Row 1 chains dp[1][1] \u2192 dp[1][3] \u2192 dp[1][5] = TRUE.",
+          "localStartSec": 0.25,
+          "localEndSec": 19.65,
+          "localStartFrame": 8,
+          "localEndFrame": 590
+        },
+        {
+          "index": 1,
+          "caption": "Suffix-Kill Signature (\"ab\" vs \".*c\"): Col 2 (.*) is all TRUE, yet Col 3 ('c') stays all FALSE!",
+          "localStartSec": 19.95,
+          "localEndSec": 35.975,
+          "localStartFrame": 598,
+          "localEndFrame": 1079
+        },
+        {
+          "index": 2,
+          "caption": "You now recognize every core DP signature \u2014 next, let's build and benchmark all 5 algorithms!",
+          "localStartSec": 36.275,
+          "localEndSec": 54.225,
+          "localStartFrame": 1088,
+          "localEndFrame": 1627
         }
       ]
     },
     {
       "id": "act03",
-      "number": 5,
+      "number": 11,
       "title": "Method 1: Naive Recursion Tree",
       "desc": "Our first exact algorithm \u2014 and why overlapping subtrees explode to O(2^(m+n)).",
       "audioFile": "audio/act03.wav",
-      "startFrame": 6441,
+      "startFrame": 17057,
       "durationFrames": 1537,
-      "startSec": 214.7,
+      "startSec": 568.567,
       "durationSec": 51.233,
       "beats": [
         {
@@ -193,13 +415,13 @@
     },
     {
       "id": "act04",
-      "number": 6,
+      "number": 12,
       "title": "Method 2: Top-Down byte[][] Memo",
       "desc": "Does caching improve it? Collapsing 824 calls into 61 with zero-boxing byte[][].",
       "audioFile": "audio/act04.wav",
-      "startFrame": 7978,
+      "startFrame": 18594,
       "durationFrames": 1533,
-      "startSec": 265.933,
+      "startSec": 619.8,
       "durationSec": 51.1,
       "beats": [
         {
@@ -230,13 +452,13 @@
     },
     {
       "id": "act05",
-      "number": 7,
+      "number": 13,
       "title": "Method 3: Bottom-Up 2D DP",
       "desc": "Eliminating recursion overhead with a clean iterative prefix matrix and exact arrows.",
       "audioFile": "audio/act05.wav",
-      "startFrame": 9511,
+      "startFrame": 20127,
       "durationFrames": 2139,
-      "startSec": 317.033,
+      "startSec": 670.9,
       "durationSec": 71.3,
       "beats": [
         {
@@ -275,13 +497,13 @@
     },
     {
       "id": "act06",
-      "number": 8,
+      "number": 14,
       "title": "Method 4: 1D Space-Optimized DP",
       "desc": "Why folding the 2D table into a single L1-cache row improves space to O(n).",
       "audioFile": "audio/act06.wav",
-      "startFrame": 11650,
+      "startFrame": 22266,
       "durationFrames": 1687,
-      "startSec": 388.333,
+      "startSec": 742.2,
       "durationSec": 56.233,
       "beats": [
         {
@@ -312,13 +534,13 @@
     },
     {
       "id": "act07",
-      "number": 9,
+      "number": 15,
       "title": "Method 5: Thompson NFA Automaton",
       "desc": "Why real regex engines (RE2, Rust) compile patterns into parallel state machines.",
       "audioFile": "audio/act07.wav",
-      "startFrame": 13337,
+      "startFrame": 23953,
       "durationFrames": 1727,
-      "startSec": 444.567,
+      "startSec": 798.433,
       "durationSec": 57.567,
       "beats": [
         {
@@ -348,14 +570,88 @@
       ]
     },
     {
+      "id": "act16_nfa_vs_dp_live",
+      "number": 16,
+      "title": "NFA Early-Exit & ReDoS Defense in Production",
+      "desc": "Live early-exit on 'abcd'/'d*' (1 step!) and 'mississippi' abort, plus why backtracking engines suffer ReDoS.",
+      "audioFile": "audio/act16_nfa_vs_dp_live.wav",
+      "startFrame": 25680,
+      "durationFrames": 1972,
+      "startSec": 856.0,
+      "durationSec": 65.733,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Early Exit Win: On \"abcd\" vs \"d*\", Thompson NFA sees curr = \u2205 on 'a' and returns FALSE on step 1!",
+          "localStartSec": 0.25,
+          "localEndSec": 22.925,
+          "localStartFrame": 8,
+          "localEndFrame": 688
+        },
+        {
+          "index": 1,
+          "caption": "Mid-String Abort: On Mississippi (FALSE), Thompson NFA kills dead waves at s[8] = 'p' immediately.",
+          "localStartSec": 23.225,
+          "localEndSec": 42.9,
+          "localStartFrame": 697,
+          "localEndFrame": 1287
+        },
+        {
+          "index": 2,
+          "caption": "ReDoS Immunity: Backtracking hangs for billions of calls on \"a\"\u00d730+\"b\" \u2014 Thompson NFA takes ~150 ops!",
+          "localStartSec": 43.2,
+          "localEndSec": 65.175,
+          "localStartFrame": 1296,
+          "localEndFrame": 1955
+        }
+      ]
+    },
+    {
+      "id": "act17_interview_pitfalls",
+      "number": 17,
+      "title": "Top 5 Coding Bugs & Interview Mastery Guide",
+      "desc": "The 5 classic mistakes in LC 10 implementations (Row 0, off-by-one, 1D stale T\u2192F, boxing, NFA epsClose) and exact fixes.",
+      "audioFile": "audio/act17_interview_pitfalls.wav",
+      "startFrame": 27652,
+      "durationFrames": 1785,
+      "startSec": 921.733,
+      "durationSec": 59.5,
+      "beats": [
+        {
+          "index": 0,
+          "caption": "Bugs 1 & 2: Always initialize Row 0 (dp[0][j] = dp[0][j-2]) and index s[i-1], p[j-2] carefully!",
+          "localStartSec": 0.25,
+          "localEndSec": 23.825,
+          "localStartFrame": 8,
+          "localEndFrame": 715
+        },
+        {
+          "index": 1,
+          "caption": "Bugs 3 & 4: Clear stale TRUE \u2192 FALSE in 1D DP \u00b7 Use primitive byte[][] (zero boxing) in Memo DFS!",
+          "localStartSec": 24.125,
+          "localEndSec": 41.1,
+          "localStartFrame": 724,
+          "localEndFrame": 1233
+        },
+        {
+          "index": 2,
+          "caption": "Bug 5: Run \u03b5-closure before reading s AND after every character to catch post-EOF trailing stars!",
+          "localStartSec": 41.4,
+          "localEndSec": 58.925,
+          "localStartFrame": 1242,
+          "localEndFrame": 1768
+        }
+      ]
+    },
+    {
       "id": "act08",
-      "number": 10,
+      "number": 18,
       "title": "All 5 Methods Compared",
       "desc": "Every algorithmic leap's exact speedup, memory footprint, and when to pick each.",
       "audioFile": "audio/act08.wav",
-      "startFrame": 15064,
+      "startFrame": 29437,
       "durationFrames": 1496,
-      "startSec": 502.133,
+      "startSec": 981.233,
       "durationSec": 49.867,
       "beats": [
         {

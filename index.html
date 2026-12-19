@@ -2186,7 +2186,7 @@ input, select { font: inherit; color: inherit; }
       </nav>
 
       <div class="tb-actions">
-        <button class="input-chip" id="btnInput" title="Edit String s, Pattern p & 20 Presets (Shortcut: S)">
+        <button class="input-chip" id="btnInput" title="Edit String s, Pattern p & 36 Presets (Shortcut: S)">
           <span id="inSummary"></span>
           <span class="edit-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
         </button>
@@ -2312,7 +2312,7 @@ input, select { font: inherit; color: inherit; }
 <div class="modal-veil" id="mSettings" role="dialog" aria-modal="true" aria-labelledby="mSetTitle">
   <div class="modal-box">
     <div class="modal-head">
-      <h2 id="mSetTitle">Input Studio &amp; 20 Curated Edge-Case Scenarios</h2>
+      <h2 id="mSetTitle">Input Studio &amp; 36 Curated Edge-Case Scenarios</h2>
       <button class="modal-close" data-close="mSettings" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
@@ -2353,7 +2353,7 @@ input, select { font: inherit; color: inherit; }
 
         <div class="s-col">
           <div class="s-card">
-            <div class="sec-hdr"><span>Curated Edge-Case Library</span><span id="presetCount">12 Cases</span></div>
+            <div class="sec-hdr"><span>Curated Edge-Case Library</span><span id="presetCount">36 Cases</span></div>
             <div class="pill-row" id="modalCatRow"></div>
             <div class="preset-list" id="presetList"></div>
           </div>
@@ -2396,10 +2396,10 @@ input, select { font: inherit; color: inherit; }
       <div class="vid-shell">
         <div class="vid-stage">
           <video id="explainerVid" controls playsinline preload="none" style="width:100%;border-radius:8px;background:#000;max-height:62vh;display:block">
-            <source data-src="video/regex_matching_explainer.mp4?v=5" type="video/mp4">
-            <track kind="captions" src="video/subtitles.vtt?v=5" srclang="en" label="English">
+            <source data-src="video/regex_matching_explainer.mp4?v=7" type="video/mp4">
+            <track kind="captions" src="video/subtitles.vtt?v=7" srclang="en" label="English">
           </video>
-          <audio id="narrationFallback" preload="none" data-src="video/narration.mp3?v=5"></audio>
+          <audio id="narrationFallback" preload="none" data-src="video/narration.mp3?v=7"></audio>
           <div class="vid-fallback" id="vidFallback">
             <div><strong>Unable to load video asset</strong> — expected at <span class="mono hl-p">video/regex_matching_explainer.mp4</span>.</div>
             <div style="color:var(--ink-2)">Open the visualizer via a local HTTP server or GitHub Pages to stream the 1080p Remotion + KaTeX + Kokoro TTS explainer, or click Retry below.</div>
@@ -2407,7 +2407,7 @@ input, select { font: inherit; color: inherit; }
           </div>
         </div>
         <div class="s-card" style="max-height:62vh;overflow-y:auto">
-          <div class="sec-hdr"><span>10 Acts · 9:12 · 30fps Remotion + KaTeX + Kokoro</span><span>Click to Seek</span></div>
+          <div class="sec-hdr"><span>18 Acts · 17:11 · 30fps Remotion + KaTeX + Kokoro</span><span>Click to Seek</span></div>
           <div class="chap-list" id="vidChapters">
             <button class="chap-btn" data-seek="0">
               <div class="chap-top"><span class="chap-title">1. The Problem &amp; Simple Cases</span><span class="chap-time">0:00</span></div>
@@ -2425,28 +2425,60 @@ input, select { font: inherit; color: inherit; }
               <div class="chap-top"><span class="chap-title">4. Tricky Edge Cases &amp; Submission Traps</span><span class="chap-time">2:32</span></div>
               <div class="chap-desc">Chained post-EOF stars ("a"/"ab*c*"), suffix &amp; min-length traps, and the Mississippi FALSE↔TRUE flip.</div>
             </button>
-            <button class="chap-btn" data-seek="214.7">
-              <div class="chap-top"><span class="chap-title">5. Method 1: Naive Recursion Tree</span><span class="chap-time">3:35</span></div>
+            <button class="chap-btn" data-seek="209.9">
+              <div class="chap-top"><span class="chap-title">5. Contrasting Principles: Dots, Anchors &amp; Stars</span><span class="chap-time">3:30</span></div>
+              <div class="chap-desc">Side-by-side '.' vs '.*' ("xyz"/"...", "xy"/"...", "xy"/".*."), anchoring ("abcd"/"d*"), and 10 splits of "a*a*a*".</div>
+            </button>
+            <button class="chap-btn" data-seek="273.0">
+              <div class="chap-top"><span class="chap-title">6. Monotonic Order &amp; 2-Rule Mental Model</span><span class="chap-time">4:33</span></div>
+              <div class="chap-desc">Why "aba"/"a*b*" fails vs "abab"/"a*b*a*b*", hand-trace "acbb"/"a.*b", and the universal 2-rule decision card.</div>
+            </button>
+            <button class="chap-btn" data-seek="339.67">
+              <div class="chap-top"><span class="chap-title">7. Deep Multi-Star Walkthroughs</span><span class="chap-time">5:40</span></div>
+              <div class="chap-desc">Coordinating 4+ stars: "aabcbcb"/"a*.*b*c*b", interior anchor "abcbccba"/"a.*b*c.*a", and "aaaab"/"a*a*b*c*b".</div>
+            </button>
+            <button class="chap-btn" data-seek="400.73">
+              <div class="chap-top"><span class="chap-title">8. Deceptive False Positives &amp; Boundary Traps</span><span class="chap-time">6:41</span></div>
+              <div class="chap-desc">Look-alike traps: "aaab"/"a*b*a", min-length trio (".*..c*"), leading "caab"/"a*b", and orphan "abbc"/"a*b*d*".</div>
+            </button>
+            <button class="chap-btn" data-seek="461.17">
+              <div class="chap-top"><span class="chap-title">9. Hands-On DP Matrix II: Greedy Yield-Back</span><span class="chap-time">7:41</span></div>
+              <div class="chap-desc">Complete 4×4 live DP grid on "aaa" vs "a*a" proving how diagonal dp[2][2] → dp[3][3] yields one 'a' back.</div>
+            </button>
+            <button class="chap-btn" data-seek="513.77">
+              <div class="chap-top"><span class="chap-title">10. Hands-On DP Matrix III: Post-EOF vs Suffix</span><span class="chap-time">8:34</span></div>
+              <div class="chap-desc">Side-by-side live DP tables contrasting "a"/"ab*c*" (Row-1 cascade) vs "ab"/".*c" (dead final column).</div>
+            </button>
+            <button class="chap-btn" data-seek="568.57">
+              <div class="chap-top"><span class="chap-title">11. Method 1: Naive Recursion Tree</span><span class="chap-time">9:29</span></div>
               <div class="chap-desc">Full 15-node hierarchical tree &amp; why overlapping states explode to 824 calls (O(2^(m+n))).</div>
             </button>
-            <button class="chap-btn" data-seek="265.93">
-              <div class="chap-top"><span class="chap-title">6. Method 2: Top-Down byte[][] Memo</span><span class="chap-time">4:26</span></div>
+            <button class="chap-btn" data-seek="619.8">
+              <div class="chap-top"><span class="chap-title">12. Method 2: Top-Down byte[][] Memo</span><span class="chap-time">10:20</span></div>
               <div class="chap-desc">O(1) cache-hit subtree collapse: 824 → 61 calls (−92.6%), 60% cells skipped, zero boxing.</div>
             </button>
-            <button class="chap-btn" data-seek="317.03">
-              <div class="chap-top"><span class="chap-title">7. Method 3: Bottom-Up 2D DP</span><span class="chap-time">5:17</span></div>
+            <button class="chap-btn" data-seek="670.9">
+              <div class="chap-top"><span class="chap-title">13. Method 3: Bottom-Up 2D DP</span><span class="chap-time">11:11</span></div>
               <div class="chap-desc">Removing call-stack overhead, Row-0 skip arches, Star OR-Gate, and emerald backtrack beam.</div>
             </button>
-            <button class="chap-btn" data-seek="388.33">
-              <div class="chap-top"><span class="chap-title">8. Method 4: 1D Space-Optimized DP</span><span class="chap-time">6:28</span></div>
+            <button class="chap-btn" data-seek="742.2">
+              <div class="chap-top"><span class="chap-title">14. Method 4: 1D Space-Optimized DP</span><span class="chap-time">12:22</span></div>
               <div class="chap-desc">Folding m+1 rows into ONE 21 B L1-cache row with sliding prevDiag/temp registers &amp; T→F guard.</div>
             </button>
-            <button class="chap-btn" data-seek="444.57">
-              <div class="chap-top"><span class="chap-title">9. Method 5: Thompson NFA Automaton</span><span class="chap-time">7:25</span></div>
+            <button class="chap-btn" data-seek="798.43">
+              <div class="chap-top"><span class="chap-title">15. Method 5: Thompson NFA Automaton</span><span class="chap-time">13:18</span></div>
               <div class="chap-desc">Atoms morphing into parallel state machine, self-loops, exact DP duality, and RE2 early exit.</div>
             </button>
-            <button class="chap-btn" data-seek="502.13">
-              <div class="chap-top"><span class="chap-title">10. All 5 Methods Compared</span><span class="chap-time">8:22</span></div>
+            <button class="chap-btn" data-seek="856.0">
+              <div class="chap-top"><span class="chap-title">16. NFA Early-Exit &amp; ReDoS Defense</span><span class="chap-time">14:16</span></div>
+              <div class="chap-desc">1-step kill on "abcd"/"d*", Mississippi mid-string abort, and why RE2 &amp; Rust prevent ReDoS hangs.</div>
+            </button>
+            <button class="chap-btn" data-seek="921.73">
+              <div class="chap-top"><span class="chap-title">17. Top 5 Coding Bugs &amp; Interview Guide</span><span class="chap-time">15:22</span></div>
+              <div class="chap-desc">Exact fixes for Row-0 miss, 1-index off-by-one, 1D stale T→F, Boolean[][] boxing, and NFA epsClose.</div>
+            </button>
+            <button class="chap-btn" data-seek="981.23">
+              <div class="chap-top"><span class="chap-title">18. All 5 Methods Compared</span><span class="chap-time">16:21</span></div>
               <div class="chap-desc">Every leap's exact speedup, Backtrack Bomb log bars, and when to pick 1D DP, Memo, or NFA.</div>
             </button>
           </div>
@@ -2465,7 +2497,7 @@ input, select { font: inherit; color: inherit; }
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
    REGULAR EXPRESSION MATCHING (LC 10) — INTERACTIVE ALGORITHM STUDIO
-   3-Compartment Calm Workspace · 20 Curated Edge Cases · 4 Synchronized Modes
+   3-Compartment Calm Workspace · 36 Curated Edge Cases · 4 Synchronized Modes
    ═══════════════════════════════════════════════════════════════════════════ */
 (() => {
   'use strict';
@@ -2529,7 +2561,7 @@ input, select { font: inherit; color: inherit; }
     return `\\{${arr.map(q => tc(colorKey, `q_{${q}}`)).join(',\\,')}\\}`;
   }
 
-  /* ─── 2. 20 CURATED, CATEGORIZED EDGE-CASE PRESETS + KEY MOMENT FINDERS ─── */
+  /* ─── 2. 36 CURATED, CATEGORIZED EDGE-CASE PRESETS + KEY MOMENT FINDERS ─── */
   const PRESET_CATEGORIES = [
     'All',
     'Core Rules',
@@ -2555,7 +2587,7 @@ input, select { font: inherit; color: inherit; }
   }
 
   const PRESETS = [
-    /* ── Category 1: Core Rules (3) ── */
+    /* ── Category 1: Core Rules (9) ── */
     {
       id: 'exact-mismatch',
       category: 'Core Rules',
@@ -2612,8 +2644,78 @@ input, select { font: inherit; color: inherit; }
         return findStep(steps, st => st.i === 1 && st.phase === 'eps');
       }
     },
+    {
+      id: 'dot-exact-true',
+      category: 'Core Rules',
+      name: 'Dot-Only Exact Match',
+      s: 'xyz', p: '...', expected: true,
+      why: 'Direct contrast to "xy" vs "...": when input length matches the exact count of unstarred dots (3 = 3), every character maps 1-to-1 diagonally.',
+      pitfall: 'Forgetting that every plain dot \'.\' acts as a strict single-character wildcard — it never skips and never stretches.',
+      watchFor: 'A crisp diagonal chain dp[0][0] → dp[1][1] → dp[2][2] → dp[3][3] turning TRUE with zero horizontal skips or vertical loops.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 3 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 2 && st.kind === 'call');
+        return findStep(steps, st => st.i === 2 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'dotstar-dot-min1',
+      category: 'Core Rules',
+      name: 'Dot-Star + Mandatory Dot',
+      s: 'xy', p: '.*.', expected: true,
+      why: 'Contrasts flexible ".*" with mandatory ".": ".*" flexes to absorb "x" (1×) while the trailing dot strictly consumes "y".',
+      pitfall: 'Assuming ".*" always eats the entire string — here ".*" must stop at "x" so the final mandatory dot has "y" left to match.',
+      watchFor: 'At dp[2][3], the diagonal arrow reads dp[1][2] = TRUE (where ".*" consumed just "x"), letting trailing "." match "y" cleanly.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 2 && st.j === 3 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 1 && st.j === 2 && st.kind === 'call');
+        return findStep(steps, st => st.i === 1 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'minlen-two-dots-true',
+      category: 'Core Rules',
+      name: 'Min-Length Boundary (True)',
+      s: 'ab', p: '.*..c*', expected: true,
+      why: 'Exact minimum-length boundary for ".*..c*": both surrounding stars collapse to 0× while the two mandatory dots ("..") lock onto the 2 characters "ab".',
+      pitfall: 'Assuming ".*" must consume at least 1 character or forgetting that trailing c* still requires a post-EOF 0× skip on the final row.',
+      watchFor: 'Diagonal dot steps dp[0][2] → dp[1][3] → dp[2][4] followed by horizontal 0× skip into dp[2][6] = TRUE; in NFA, ε-closure leaps q3 → q4 across c* right after reading \'b\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 2 && st.j === 6 && st.kind === 'star');
+        if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 4 && st.kind === 'call');
+        return findStep(steps, st => st.i === 1 && st.phase === 'eps');
+      }
+    },
+    {
+      id: 'minlen-two-dots-abc',
+      category: 'Core Rules',
+      name: 'Min-Length + Flex Prefix',
+      s: 'abc', p: '.*..c*', expected: true,
+      why: 'Compares length 3 ("abc") against ".*..c*": now TWO valid decompositions coexist — either .* flexes to absorb "a" (..="bc", c*=0×) OR .* takes 0× (..="ab", c*="c").',
+      pitfall: 'Assuming only one star can expand at a time — DP\'s OR-gate at dp[3][6] merges both the flexible prefix path (0× on c*) and the suffix star path (1+× on c*) in O(1).',
+      watchFor: 'At dp[3][6], BOTH 0× (dp[3][4] = TRUE) and 1+× (dp[2][6] = TRUE) light up simultaneously (STAR · BOTH); in Memo, watch (2, 4) fall back from 0× skip to 1+× eat on \'c\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 6 && st.kind === 'star');
+        if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 4 && st.kind === 'call');
+        return findStep(steps, st => st.i === 2 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'minlen-two-dots-false',
+      category: 'Core Rules',
+      name: 'Min-Length Boundary (False)',
+      s: 'a', p: '.*..c*', expected: false,
+      why: 'Direct below-boundary contrast to "ab" and "abc" vs ".*..c*": two unstarred dots enforce minimum length 2, so 1-character "a" fails even though .* and c* are nullable.',
+      pitfall: 'Being fooled by the surrounding stars (.* and c*) into thinking the pattern can shrink down to length 1 — every unstarred dot strictly consumes 1 distinct character.',
+      watchFor: 'Row 1 lights dp[1][3] = TRUE (1st dot takes \'a\'), then dp[1][4] (2nd dot) reads dp[0][3] = FALSE; in NFA, active set stalls at {q0, q1, q2}, one dot short of q3/q4.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 1 && st.j === 4 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 1 && st.j === 3 && st.kind === 'call');
+        return findStep(steps, st => st.i === 0 && st.phase === 'eps');
+      }
+    },
 
-    /* ── Category 2: Star & Empty Traps (5) ── */
+    /* ── Category 2: Star & Empty Traps (7) ── */
     {
       id: 'zero-skip-repeat',
       category: 'Star & Empty Traps',
@@ -2685,8 +2787,36 @@ input, select { font: inherit; color: inherit; }
         return findStep(steps, st => st.i === 1 && st.phase === 'consume');
       }
     },
+    {
+      id: 'alternating-stars-true',
+      category: 'Star & Empty Traps',
+      name: 'Alternating Star Chain',
+      s: 'abab', p: 'a*b*a*b*', expected: true,
+      why: 'Shows monotonic left-to-right token progression: each alternating star atom claims 1 matching character ("a", "b", "a", "b") in exact order.',
+      pitfall: 'Confusing a*b* (which only matches all a\'s before all b\'s) with a*b*a*b* (which provides fresh atoms for later alternations).',
+      watchFor: 'Row-by-row progression stepping cleanly across columns 2 (a*) → 4 (b*) → 6 (a*) → 8 (b*), ending TRUE at dp[4][8].',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 6 && st.kind === 'star');
+        if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 4 && st.kind === 'call');
+        return findStep(steps, st => st.i === 2 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'trailing-orphan-fail',
+      category: 'Star & Empty Traps',
+      name: 'Trailing Orphan Mismatch',
+      s: 'abbc', p: 'a*b*d*', expected: false,
+      why: 'Shows that an all-star pattern (a*b*d*) is NOT a universal wildcard: "a", "ab", and "abb" all accept, but the trailing orphan \'c\' matches none of {a, b, d}.',
+      pitfall: 'Confusing "every token has a *" (which only makes every token optional) with ".*" (which matches arbitrary letters) — skipping d* still leaves \'c\' unconsumed.',
+      watchFor: 'Col 6 stays TRUE through Row 3 ("abb"), then Row 4 (\'c\') wipes every column to FALSE (1D stale-clears at j = 4, 6); in NFA, {q1, q2, q3} collapses to ∅ on s[3] = \'c\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'nfa') return findStep(steps, st => st.phase === 'dead');
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 4 && st.j === 6 && st.kind === 'star');
+        return findStep(steps, st => st.i === 3 && st.j === 6 && st.kind === 'call');
+      }
+    },
 
-    /* ── Category 3: Greedy & Anchoring (5) ── */
+    /* ── Category 3: Greedy & Anchoring (9) ── */
     {
       id: 'greedy-yield',
       category: 'Greedy & Anchoring',
@@ -2757,8 +2887,64 @@ input, select { font: inherit; color: inherit; }
         return findStep(steps, st => st.i === 0 && st.j === 0 && st.kind === 'call');
       }
     },
+    {
+      id: 'monotonic-order-fail',
+      category: 'Greedy & Anchoring',
+      name: 'Order Matters (No Rewind)',
+      s: 'aba', p: 'a*b*', expected: false,
+      why: 'Proves pattern matching is strictly left-to-right monotonic: once a* finishes and b* consumes \'b\', you can NEVER rewind back to a* for the final \'a\'!',
+      pitfall: 'Thinking "a*b*" means "any combination of a\'s and b\'s" — it actually means "zero or more a\'s FOLLOWED BY zero or more b\'s".',
+      watchFor: 'Row 2 reaches dp[2][4] = TRUE ("ab"), then Row 3 (\'a\') turns completely FALSE because b* rejects \'a\' and a* is already behind us.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'nfa') return findStep(steps, st => st.phase === 'dead');
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 4 && st.kind !== 'done');
+        return findStep(steps, st => st.i === 2 && st.j === 2 && st.kind === 'call');
+      }
+    },
+    {
+      id: 'mandatory-tail-yield',
+      category: 'Greedy & Anchoring',
+      name: 'Mandatory Tail Yield',
+      s: 'aaaab', p: 'a*a*b*c*b', expected: true,
+      why: 'Multi-star yield-back trap: after a*a* absorbs "aaaa", b* must yield the lone \'b\' (taking 0×) and c* must vanish (0×) so the mandatory trailing literal \'b\' completes the match.',
+      pitfall: 'A greedy matcher lets b* swallow the only \'b\', leaving nothing for the required trailing literal \'b\' and falsely returning FALSE.',
+      watchFor: 'At dp[5][9], the diagonal reads dp[4][8] = TRUE (where b* and c* both skipped 0×) instead of dp[5][8]; in NFA, watch q2 ↺ q2 and accepting q4 → q5 fire in parallel on s[4] = \'b\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 5 && st.j === 9 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 4 && st.j === 8 && st.kind === 'call');
+        return findStep(steps, st => st.i === 4 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'deceptive-tail-fail',
+      category: 'Greedy & Anchoring',
+      name: 'Deceptive Trailing Literal',
+      s: 'aaab', p: 'a*b*a', expected: false,
+      why: 'Deceptive prefix acceptance: "a", "aa", and "aaa" all match "a*b*a" completely, yet the final \'b\' leaves the mandatory trailing literal \'a\' unsatisfied.',
+      pitfall: 'Stopping early once a prefix reaches the accept state (dp[3][5] = TRUE) or letting 1D DP retain stale dp[5] = TRUE from Row 3 produces a false positive.',
+      watchFor: 'Col 5 glows TRUE on Rows 1–3, then flips FALSE at dp[4][5] (a crucial 1D stale-clear T → F); in NFA, accept state q3 lights on every \'a\' before going dark on the final \'b\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 4 && st.j === 5 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 4 && st.j === 4 && st.kind === 'call');
+        return findStep(steps, st => st.i === 3 && st.phase === 'eps');
+      }
+    },
+    {
+      id: 'leading-mismatch-fail',
+      category: 'Greedy & Anchoring',
+      name: 'Leading Char Mismatch',
+      s: 'caab', p: 'a*b', expected: false,
+      why: 'Strict left-anchoring proof: suffix "aab" matches "a*b" cleanly, yet the single unmatched leading \'c\' poisons every derivation from character 0 onward.',
+      pitfall: 'Unanchored regex search (e.g. Python re.search / JS RegExp.test) finds "aab" inside "caab" and wrongly returns TRUE; LC 10 demands full-string anchoring (^a*b$).',
+      watchFor: 'Row 1 turns completely FALSE on \'c\' (in 1D DP, dp[2] clears stale Row-0 TRUE → FALSE); Memo terminates in just 2 calls and Thompson NFA dead-sets immediately at s[0] = \'c\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'nfa') return findStep(steps, st => st.phase === 'dead');
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 1 && st.j === 2 && st.kind !== 'done');
+        return findStep(steps, st => st.i === 0 && st.j === 2 && st.kind === 'call');
+      }
+    },
 
-    /* ── Category 4: Wildcard & Multi-Star (3) ── */
+    /* ── Category 4: Wildcard & Multi-Star (8) ── */
     {
       id: 'dotstar-absorb-yield',
       category: 'Wildcard & Multi-Star',
@@ -2799,6 +2985,76 @@ input, select { font: inherit; color: inherit; }
         if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 5 && st.kind === 'star');
         if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 3 && st.kind === 'call');
         return findStep(steps, st => st.i === 2 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'redundant-stars-match',
+      category: 'Wildcard & Multi-Star',
+      name: 'Redundant Identical Stars',
+      s: 'aaa', p: 'a*a*a*', expected: true,
+      why: 'Reveals why repeated identical stars explode naive recursion: there are 10 distinct ways to partition "aaa" across three a* atoms, yet DP merges all of them!',
+      pitfall: 'Unmemoized DFS explores redundant partitions like (3,0,0), (2,1,0), (1,1,1), (0,2,1)... whereas DP and NFA merge equivalent prefixes immediately.',
+      watchFor: 'Every even column (2, 4, 6) lights TRUE across all rows — and Memo short-circuits to TRUE in minimal calls!',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 6 && st.kind === 'star');
+        if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 2 && st.kind === 'call');
+        return findStep(steps, st => st.i === 2 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'heterogeneous-bridge',
+      category: 'Wildcard & Multi-Star',
+      name: 'Heterogeneous .* Rescue',
+      s: 'acbb', p: 'a.*b', expected: true,
+      why: 'Combines two core principles at once: ".*" spans mixed characters "cb" AND still yields the second \'b\' to satisfy the trailing literal \'b\'.',
+      pitfall: 'Greedy matching lets ".*" eat through the first \'b\' and second \'b\' alike, failing on the trailing \'b\' unless yield-back is tracked.',
+      watchFor: 'At dp[4][4], literal \'b\' reads dp[3][3] = TRUE (where ".*" stopped cleanly after "cb") rather than swallowing the last \'b\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 4 && st.j === 4 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 3 && st.j === 3 && st.kind === 'call');
+        return findStep(steps, st => st.i === 3 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'multi-star-coord',
+      category: 'Wildcard & Multi-Star',
+      name: 'Multi-Star Coordination',
+      s: 'aabcbcb', p: 'a*.*b*c*b', expected: true,
+      why: 'Coordinates four consecutive star atoms (a*, .*, b*, c*) before a mandatory literal \'b\': the stars flexibly split "aabcbc" (e.g., a*="aa", .*="bc", b*="b", c*="c") while yielding the final \'b\'.',
+      pitfall: 'Greedy expansion lets .* or b* consume the trailing \'b\', while naive recursion re-explores identical (i, j) suffixes across overlapping star boundaries.',
+      watchFor: 'At dp[7][9], diagonal literal \'b\' locks onto dp[6][8] = TRUE; in Memo, watch violet ★ CACHE HIT prune duplicate suffix (3, 4); in NFA, watch q5 pulse on earlier \'b\'s before finally accepting at s[6].',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 7 && st.j === 9 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.kind === 'hit');
+        return findStep(steps, st => st.i === 6 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'interior-anchor-split',
+      category: 'Wildcard & Multi-Star',
+      name: 'Interior Anchor Split',
+      s: 'abcbccba', p: 'a.*b*c.*a', expected: true,
+      why: 'Tests an interior literal anchor \'c\' flanked by wildcards on both sides (a.*b* + c + .*a) where \'c\' appears three times in "abcbccba" — any occurrence can validly bridge the two wildcards.',
+      pitfall: 'Greedy leftmost or rightmost guessing of which \'c\' splits the pattern breaks in general; DP and Thompson NFA carry all candidate split points in parallel.',
+      watchFor: 'At dp[3][6], interior anchor \'c\' unlocks col 6 and cascades across col 8 (second .*) down to dp[8][9]; in NFA, watch s[2] = \'c\' fire q3 → q4 to activate the second wildcard bridge.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 3 && st.j === 6 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 2 && st.j === 5 && st.kind === 'call');
+        return findStep(steps, st => st.i === 2 && st.phase === 'consume');
+      }
+    },
+    {
+      id: 'suffix-dotstar-bridge',
+      category: 'Wildcard & Multi-Star',
+      name: 'Suffix Dot-Star Bridge',
+      s: 'ab', p: '.*b', expected: true,
+      why: 'Direct TRUE counterpart to "ab" vs ".*c": leading ".*" bridges the prefix "a" (1×) and yields the final \'b\' to satisfy the anchored suffix literal \'b\'.',
+      pitfall: 'Letting ".*" greedily consume both \'a\' and \'b\' starves the trailing literal \'b\' — the engine must preserve the branch where ".*" stopped after "a".',
+      watchFor: 'At dp[2][3], diagonal literal \'b\' reads dp[1][2] = TRUE (where ".*" paused at "a"); in NFA, watch q0 ↺ q0 and accepting q1 → q2 fire simultaneously on s[1] = \'b\'.',
+      keyMoment: (steps, mode) => {
+        if (mode === 'dp2d' || mode === 'dp1d') return findStep(steps, st => st.i === 2 && st.j === 3 && st.kind !== 'done');
+        if (mode === 'memo') return findStep(steps, st => st.i === 1 && st.j === 2 && st.kind === 'call');
+        return findStep(steps, st => st.i === 1 && st.phase === 'consume');
       }
     },
 
@@ -4285,8 +4541,8 @@ input, select { font: inherit; color: inherit; }
               <span>⚡ ${atKey ? 'At Key Moment' : 'Jump to Key Moment'}</span>
               <span class="mono" style="opacity:0.85">#${keyIdx + 1}</span>
             </button>
-            <button class="tb-btn" id="btnTogglePresets" title="Expand or collapse all 20 curated LC 10 edge-case presets">
-              <span>${STATE.presetDrawerOpen ? 'Hide Presets ▴' : '20 Edge Cases ▾'}</span>
+            <button class="tb-btn" id="btnTogglePresets" title="Expand or collapse all 36 curated LC 10 edge-case presets">
+              <span>${STATE.presetDrawerOpen ? 'Hide Presets ▴' : '36 Edge Cases ▾'}</span>
             </button>
             <button class="tb-btn" id="btnOpenStudioInline" title="Open Custom Editor & Dice Generator (S)">Customize…</button>
           </div>
@@ -5377,7 +5633,7 @@ input, select { font: inherit; color: inherit; }
       <div class="pts-list">
         <div class="brief-row"><span class="pt-tag t-p">CUSTOM</span><div>Evaluating custom input ${H.s('"' + STATE.s + '"')} (${b.m} chars) against ${H.p('"' + STATE.p + '"')} (${b.n} chars, ${b.k} atomic tokens).</div></div>
         <div class="brief-row"><span class="pt-tag ${b.answer ? 't-ok' : 't-bad'}">VERDICT</span><div>Exact full-string match outcome is ${b.answer ? H.ok('TRUE') : H.bad('FALSE')} (Naive: ${b.naive.capped ? '> 60k' : b.naive.ops} calls vs ${JAVA_SRC[STATE.mode].title.replace('Java — ', '')}: ${b[STATE.mode].ops} ops).</div></div>
-        <div class="brief-row watch-row"><span class="pt-tag t-dp">EXPLORE</span><div>Pick any of the 20 curated edge-case presets in Compartment 1 above to study targeted interview traps and pitfalls!</div></div>
+        <div class="brief-row watch-row"><span class="pt-tag t-dp">EXPLORE</span><div>Pick any of the 36 curated edge-case presets in Compartment 1 above to study targeted interview traps and pitfalls!</div></div>
       </div>
     `;
 
@@ -5752,7 +6008,7 @@ input, select { font: inherit; color: inherit; }
     renderTex($('ntex3'), `${tc('nfa', 'q')} \\in ${tc('nfa', 'curr')}_{${tc('s', 'i')}} \\iff ${tc('dp', 'dp')}[${tc('s', 'i')}][\\text{endCol}(${tc('nfa', 'q')})] = ${tc('ok', '\\text{TRUE}')}`);
   }
 
-  /* ─── 15. SETTINGS STUDIO, DICE RANDOMIZER & 12 CATEGORIZED PRESETS ─── */
+  /* ─── 15. SETTINGS STUDIO, DICE RANDOMIZER & 36 CATEGORIZED PRESETS ─── */
   function openSettings() {
     $('inS').value = STATE.s;
     $('inP').value = STATE.p;

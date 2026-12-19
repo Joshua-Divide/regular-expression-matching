@@ -2396,9 +2396,10 @@ input, select { font: inherit; color: inherit; }
       <div class="vid-shell">
         <div class="vid-stage">
           <video id="explainerVid" controls playsinline preload="none" style="width:100%;border-radius:8px;background:#000;max-height:62vh;display:block">
-            <source data-src="video/regex_matching_explainer.mp4" type="video/mp4">
+            <source data-src="video/regex_matching_explainer.mp4?v=3" type="video/mp4">
             <track kind="captions" src="video/subtitles.vtt" srclang="en" label="English">
           </video>
+          <audio id="narrationFallback" preload="none" data-src="video/narration.mp3?v=3"></audio>
           <div class="vid-fallback" id="vidFallback">
             <div><strong>Unable to load video asset</strong> — expected at <span class="mono hl-p">video/regex_matching_explainer.mp4</span>.</div>
             <div style="color:var(--ink-2)">Open the visualizer via a local HTTP server or GitHub Pages to stream the 1080p Remotion + KaTeX + Kokoro TTS explainer, or click Retry below.</div>
@@ -2445,7 +2446,7 @@ input, select { font: inherit; color: inherit; }
       </div>
     </div>
     <div class="modal-foot">
-      <span class="mono" style="font-size:11.5px;color:var(--ink-3)">Source: video/regex_matching_explainer.mp4 · Subtitles: <a href="video/subtitles.vtt" download style="color:var(--c-dp);text-decoration:none">VTT</a> · <a href="video/subtitles.srt" download style="color:var(--c-dp);text-decoration:none">SRT</a> · Toggle CC in player · V / Esc</span>
+      <span class="mono" style="font-size:11.5px;color:var(--ink-3)">Source: video/regex_matching_explainer.mp4 · Subtitles: <a href="video/subtitles.vtt" download style="color:var(--c-dp);text-decoration:none">VTT</a> · <a href="video/subtitles.srt" download style="color:var(--c-dp);text-decoration:none">SRT</a> · <button type="button" id="btnAudioSync" style="background:none;border:1px solid var(--line-hi);border-radius:5px;padding:1px 7px;color:var(--c-ok);font-family:var(--mono);font-size:11px;cursor:pointer" title="Switch to patent-free MP3 narration if your browser/webview lacks AAC audio">🔊 Audio: Embedded AAC</button></span>
       <button class="btn-pri" data-close="mVideo">Close Video</button>
     </div>
   </div>
@@ -5744,7 +5745,9 @@ input, select { font: inherit; color: inherit; }
     return goal === 'false' ? { s: 'abbc', p: 'a*b*d' } : { s: 'aab', p: 'c*a*b' };
   }
 
-  /* ─── 16. VIDEO EXPLAINER MODAL (LAZY-LOADED WITH 7 SYNCED CHAPTERS) ─── */
+  /* ─── 16. VIDEO EXPLAINER MODAL (LAZY-LOADED + AUTO MP3 FALLBACK FOR NON-AAC WEBVIEWS) ─── */
+  let useMp3Fallback = false;
+
   function ensureVideoSource() {
     const vid = $('explainerVid');
     if (!vid) return;
@@ -5753,11 +5756,48 @@ input, select { font: inherit; color: inherit; }
       srcEl.setAttribute('src', srcEl.dataset.src);
       vid.load();
     }
+    vid.muted = false;
+    vid.volume = 1.0;
+  }
+
+  function enableMp3Fallback(reason) {
+    const vid = $('explainerVid');
+    const aud = $('narrationFallback');
+    const btn = $('btnAudioSync');
+    if (!vid || !aud) return;
+    useMp3Fallback = true;
+    if (!aud.getAttribute('src') && aud.dataset.src) {
+      aud.setAttribute('src', aud.dataset.src);
+      aud.load();
+    }
+    vid.muted = true; // prevent double-audio if AAC partially plays
+    aud.muted = false;
+    aud.volume = Math.max(0.05, vid.volume || 1.0);
+    aud.playbackRate = vid.playbackRate || 1.0;
+    try { aud.currentTime = vid.currentTime || 0; } catch (_) {}
+    if (!vid.paused) aud.play().catch(() => {});
+    if (btn) btn.textContent = '🔊 Audio: MP3 Sync ON';
+    if (reason) showToast(reason);
+  }
+
+  function disableMp3Fallback() {
+    const vid = $('explainerVid');
+    const aud = $('narrationFallback');
+    const btn = $('btnAudioSync');
+    useMp3Fallback = false;
+    if (aud && !aud.paused) aud.pause();
+    if (vid) { vid.muted = false; vid.volume = 1.0; }
+    if (btn) btn.textContent = '🔊 Audio: Embedded AAC';
   }
 
   function openVideoModal() {
     stopPlay();
     ensureVideoSource();
+    const vid = $('explainerVid');
+    // Auto-switch to patent-free MP3 track if this browser/webview lacks AAC support
+    if (vid && typeof vid.canPlayType === 'function' && vid.canPlayType('audio/mp4; codecs="mp4a.40.2"') === '') {
+      enableMp3Fallback();
+    }
     $('mVideo').classList.add('open');
   }
 
@@ -5767,11 +5807,14 @@ input, select { font: inherit; color: inherit; }
     el.classList.remove('open');
     if (id === 'mVideo') {
       const vid = $('explainerVid');
+      const aud = $('narrationFallback');
       if (vid && !vid.paused) vid.pause();
+      if (aud && !aud.paused) aud.pause();
     }
   }
 
   const vidEl = $('explainerVid');
+  const audEl = $('narrationFallback');
   if (vidEl) {
     const showFallback = () => $('vidFallback').classList.add('show');
     const hideFallback = () => $('vidFallback').classList.remove('show');
@@ -5784,11 +5827,60 @@ input, select { font: inherit; color: inherit; }
       hideFallback();
       vidEl.load();
     });
+
+    const btnAudio = $('btnAudioSync');
+    if (btnAudio) {
+      btnAudio.addEventListener('click', () => {
+        if (useMp3Fallback) disableMp3Fallback();
+        else enableMp3Fallback('Switched to synced MP3 narration track');
+      });
+    }
+
+    // Auto-detect silent AAC decode in Electron/Chromium webviews after playback begins
+    let aacCheckTimer = null;
+    vidEl.addEventListener('play', () => {
+      if (useMp3Fallback && audEl) {
+        try { audEl.currentTime = vidEl.currentTime || 0; } catch (_) {}
+        audEl.playbackRate = vidEl.playbackRate || 1.0;
+        audEl.play().catch(() => {});
+      } else {
+        if (vidEl.muted) vidEl.muted = false;
+        if (vidEl.volume === 0) vidEl.volume = 1.0;
+        clearTimeout(aacCheckTimer);
+        aacCheckTimer = setTimeout(() => {
+          if (!vidEl.paused && !useMp3Fallback && typeof vidEl.webkitAudioDecodedByteCount === 'number' && vidEl.webkitAudioDecodedByteCount === 0) {
+            enableMp3Fallback('Switched to synced MP3 narration (AAC unavailable)');
+          }
+        }, 700);
+      }
+    });
+    vidEl.addEventListener('pause', () => {
+      clearTimeout(aacCheckTimer);
+      if (audEl && !audEl.paused) audEl.pause();
+    });
+    vidEl.addEventListener('seeked', () => {
+      if (useMp3Fallback && audEl) {
+        try { audEl.currentTime = vidEl.currentTime || 0; } catch (_) {}
+      }
+    });
+    vidEl.addEventListener('timeupdate', () => {
+      if (useMp3Fallback && audEl && !vidEl.paused && Math.abs(audEl.currentTime - vidEl.currentTime) > 0.22) {
+        try { audEl.currentTime = vidEl.currentTime; } catch (_) {}
+      }
+    });
+    vidEl.addEventListener('ratechange', () => {
+      if (useMp3Fallback && audEl) audEl.playbackRate = vidEl.playbackRate || 1.0;
+    });
+    vidEl.addEventListener('volumechange', () => {
+      if (useMp3Fallback && audEl) audEl.volume = vidEl.volume;
+    });
+
     $('vidChapters').querySelectorAll('[data-seek]').forEach(btn => {
       btn.addEventListener('click', () => {
         const sec = Number(btn.dataset.seek) || 0;
         if (vidEl.readyState >= 1) {
           vidEl.currentTime = Math.min(sec, vidEl.duration || sec);
+          if (useMp3Fallback && audEl) { try { audEl.currentTime = vidEl.currentTime; } catch (_) {} }
           vidEl.play().catch(() => {});
         } else {
           showToast('Video file is still loading or rendering');

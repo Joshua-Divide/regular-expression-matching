@@ -243,28 +243,30 @@ npx serve .
 
 ---
 
-## 8. Motion Explainer Video (Manim + Kokoro-82M TTS)
+## 8. Motion Explainer Video (Official Remotion + KaTeX + Kokoro-82M TTS)
 
-The repository includes a full **1080p 7-chapter motion explainer video** (`video/regex_matching_explainer.mp4`, ~2m 50s, 8.56 MB) with synchronized WebVTT captions (`video/subtitles.vtt`) and interactive chapter seeking right inside the app (`V` shortcut):
+The repository includes a full **1080p 10-chapter Remotion React motion explainer** (`video/regex_matching_explainer.mp4`, ~8m 50s) rendered natively with official `remotion` (`4.0.550`), real bundled `katex` (`0.19.1`) LaTeX math, full-frame diagrams, synchronized Kokoro-82M narration (`am_michael`), and both WebVTT (`video/subtitles.vtt`) and SubRip (`video/subtitles.srt`) subtitle files — playable right inside the web studio (`V` shortcut):
 
 | Chapter | Start | Topic |
 | :--- | :--- | :--- |
-| **01** | `0:00` | Hook & Atomic `x*` Quantifier |
-| **02** | `0:26` | Why Greedy Matching Fails (`"aaa"` vs `"a*a"`) |
-| **03** | `0:48` | 2D DP Matrix & Row-0 Star Cascade |
-| **04** | `1:13` | Kleene Star OR-Gate (`0×` Skip `\|\|` `1+×` Eat) & Winning Path |
-| **05** | `1:37` | 1D Space-Optimized Rolling DP (`prevDiag` & `temp`) |
-| **06** | `2:01` | Top-Down Memoization vs. Exponential Backtrack Bomb |
-| **07** | `2:25` | Thompson NFA Parallel Automaton & 4-Method Summary |
+| **01** | `0:00` | Problem Rules & 3 Simple Examples (`"aa"/"a"`, `"aa"/"a*"`, `"ab"/".*"`) |
+| **02** | `0:47` | Atomic `x*` Quantifiers, Kleene Set LaTeX & Concrete Alignment (`"aab"/"c*a*b"`) |
+| **03** | `1:26` | Edge Cases I: Greedy Yield-Back (`"aaa"/"a*a"`), Row-0 Cascade & Trailing `b*` |
+| **04** | `2:22` | Edge Cases II: Anchoring Traps, `mississippi` (FALSE ↔ TRUE) & Backtrack Bomb |
+| **05** | `3:14` | Method 1: Naive Recursion, KaTeX Suffix Recurrence & Exponential Explosion |
+| **06** | `3:55` | Method 2: Top-Down Memoized DFS (`byte[][]` Cache, `O(1)` Pruning & 60% Skipped) |
+| **07** | `4:44` | Method 3: Bottom-Up 2D DP Walkthrough, Master Recurrence & Backtrack Path |
+| **08** | `6:00` | Method 4: 1D Space-Optimized Rolling DP (`prevDiag`, `temp`, Stale Clear & L1 Cache) |
+| **09** | `7:01` | Method 5: Thompson NFA Parallel Automaton, `ε`-Closure & Exact DP Bijection |
+| **10** | `8:03` | All 5 Methods Head-to-Head Comparison, Benchmark Bars & Choice Guide |
 
-### Reproducing the Video Pipeline
+### Reproducing the Remotion + Kokoro TTS Pipeline
 ```bash
-# 1. Render all 7 Manim 1080p scenes
-python -m manim render -r 1920,1080 --fps 30 --media_dir video/media video/scenes.py Scene01Hook Scene02GreedyFail Scene03RowZeroDP Scene04StarTransitions Scene05Rolling1D Scene06MemoVsNaive Scene07ThompsonNFA
-
-# 2. Synthesize narration tracks with Kokoro-82M TTS (voice: am_michael)
+# 1. Synthesize beat-synced Kokoro-82M narration + timeline.json + .vtt/.srt subtitles
 python video/generate_tts.py
 
-# 3. Sync, normalize audio, emit WebVTT captions & concatenate via FFmpeg
-python video/combine.py
+# 2. Install official Remotion + KaTeX dependencies and render natively to 1080p MP4
+cd video/remotion
+npm install
+npm run render
 ```

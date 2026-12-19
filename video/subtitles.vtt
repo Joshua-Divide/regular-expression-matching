@@ -1,73 +1,94 @@
 WEBVTT
 
-00:00:00.300 --> 00:00:05.513
-Regular expression matching asks if a pattern covers an entire string.
+00:00:00.250 --> 00:00:14.425
+LC 10: Match the ENTIRE string s with pattern p using '.' (any 1 char) and '*' (0+ of preceding element).
 
-00:00:05.513 --> 00:00:12.512
-Dot matches any single character, while star repeats its preceding element zero or more times.
+00:00:14.585 --> 00:00:26.460
+Example 1: s = "aa", p = "a" → FALSE (full-string anchoring rejects partial matches).
 
-00:00:12.512 --> 00:00:17.874
-Crucially, star never stands alone: c star and a star are atomic tokens.
+00:00:26.620 --> 00:00:36.245
+Example 2: s = "aa", p = "a*" → TRUE (a* repeats "a" 2× to cover "aa").
 
-00:00:17.874 --> 00:00:25.320
-For a a b, c star takes zero copies, a star consumes two a's, and literal b finishes the full match.
+00:00:36.405 --> 00:00:46.480
+Example 3: s = "ab", p = ".*" → TRUE (".*" expands to ".." matching any 2 characters).
 
-00:00:26.270 --> 00:00:28.432
-Why does greedy matching fail?
+00:00:47.200 --> 00:01:01.325
+Star never stands alone: p = "c*a*b" fuses into 3 atomic tokens: [c*], [a*], and [b].
 
-00:00:28.432 --> 00:00:36.718
-On triple a against a star a, a greedy scan lets a star swallow all three characters, starving the final literal a.
+00:01:01.485 --> 00:01:14.110
+Zero-copy skip: [c*] chooses 0× → ε, vanishing cleanly without consuming s.
 
-00:00:36.718 --> 00:00:41.761
-Instead, a star must yield one a back so the trailing literal matches.
+00:01:14.270 --> 00:01:25.220
+Full alignment: c* → ε (0×) · a* → "aa" (2×) · b → "b" (1×) ⇒ TRUE.
 
-00:00:41.761 --> 00:00:47.165
-Therefore we must track both zero-skip and consume branches simultaneously.
+00:01:25.950 --> 00:01:44.275
+Edge Case 1 (Greedy Trap): s = "aaa", p = "a*a" — greedy a* eats all 3 chars and starves trailing "a"!
 
-00:00:48.115 --> 00:00:54.472
-In bottom-up DP, cell i j asks whether prefix s of length i matches pattern prefix j.
+00:01:44.435 --> 00:01:56.835
+Yield-Back Fix: a* consumes 2× ("aa") and yields final "a" to literal a ⇒ TRUE.
 
-00:00:54.472 --> 00:01:01.352
-Empty matches empty, so zero zero is true, while column zero is false for non-empty strings.
+00:01:56.995 --> 00:02:09.545
+Edge Case 2 (Row-0 Cascade): s = "b", p = "a*c*b" — chained leading stars match ε via j − 2.
 
-00:01:01.352 --> 00:01:12.195
-Watch row zero closely: whenever pattern hits a star, taking zero copies inherits true from two columns left, cascading across c star and a star.
+00:02:09.705 --> 00:02:21.405
+Edge Case 3 (Trailing Star): s = "a", p = "ab*" — b* skips with 0× even after s is exhausted ⇒ TRUE.
 
-00:01:13.148 --> 00:01:18.320
-Inside the matrix, every Kleene star evaluates a two-branch OR gate.
+00:02:22.150 --> 00:02:41.100
+Edge Cases 4 & 5: "ab" vs ".*c" → FALSE (anchoring trap) · "a" vs ".*..a*" → FALSE (min length ≥ 2).
 
-00:01:18.320 --> 00:01:24.100
-At cell one four, Branch A drops a star by reading two columns left — false.
+00:02:41.260 --> 00:02:54.785
+Edge Case 6 (Mississippi): "mis*is*p*." → FALSE (missing "i"), while "mis*is*ip*." → TRUE.
 
-00:01:24.100 --> 00:01:28.663
-Branch B confirms a matches a, then reads one row up — true.
+00:02:54.945 --> 00:03:13.370
+Edge Case 7 (Backtrack Bomb): "aaaaaaab" vs "a*a*a*a*c" explodes naive recursion to 824+ calls (Ω(2^min(m,n))).
 
-00:01:28.663 --> 00:01:36.268
-False or true yields true, and completing the grid traces a verified emerald path in m times n time.
+00:03:14.100 --> 00:03:36.625
+Method 1 (Naive Recursion): Look ahead at p[j+1] == '*' and branch into match(i, j+2) ∨ (first ∧ match(i+1, j)).
 
-00:01:37.218 --> 00:01:45.802
-Because row i only needs row i minus one and two steps left, we collapse the grid into one array of size n plus one.
+00:03:36.785 --> 00:03:54.385
+Overlapping subproblems (1,2), (1,4), (2,2) get re-solved exponentially many times → O(2^(m+n)) TLE!
 
-00:01:45.802 --> 00:01:52.536
-Temp saves the cell above before overwriting, while prev diag carries the diagonal forward.
+00:03:55.100 --> 00:04:13.625
+Method 2 (Top-Down Memo): Primitive byte[m+1][n+1] memo (0 = unseen, +1 = TRUE, -1 = FALSE) avoids boxing.
 
-00:01:52.536 --> 00:02:00.823
-Always overwrite mismatches with false so stale trues never leak — shrinking memory into a single L1 cache line.
+00:04:13.785 --> 00:04:28.810
+O(1) CACHE HIT prunes duplicate subtrees instantly; short-circuit || skips unnecessary 1+× calls.
 
-00:02:01.785 --> 00:02:13.141
-Without memoization, chained stars like four a stars ending in c trigger catastrophic backtracking, re-solving identical suffixes hundreds or millions of times.
+00:04:28.970 --> 00:04:43.595
+Lazy Reachability Win: 824 naive calls → 61 memo calls (36/90 cells visited, 60% skipped) in O(m·n) time.
 
-00:02:13.141 --> 00:02:24.000
-Caching every suffix pair in a primitive byte matrix turns repeated branches into O of one cache hits, cutting calls to at most m plus one by n plus one.
+00:04:44.300 --> 00:05:05.675
+Method 3 (2D DP): dp[i][j] = s[0..i) matches p[0..j). Base: dp[0][0] = TRUE, Col 0 (i ≥ 1) = FALSE.
 
-00:02:24.952 --> 00:02:29.436
-Finally, regex matching is equivalent to a Thompson NFA.
+00:05:05.835 --> 00:05:20.510
+Row 0 Cascade: When p[j-1] == '*', dp[0][j] = dp[0][j-2] propagates TRUE across c* (j=2) and a* (j=4).
 
-00:02:29.436 --> 00:02:34.562
-Each star becomes a self-loop plus a free dashed epsilon bypass.
+00:05:20.670 --> 00:05:44.620
+Kleene OR-Gate at dp[1][4] & dp[2][4]: dp[i][j-2] (0× skip) ∨ (match ∧ dp[i-1][j]) (1+× eat) ⇒ TRUE.
 
-00:02:34.562 --> 00:02:42.410
-Initial epsilon closure activates q zero, q one, and q two in parallel — mirroring row zero of DP.
+00:05:44.780 --> 00:05:59.905
+Diagonal match dp[3][5] = dp[2][4] = TRUE · Backtrack path proves c*→ε, a*→"aa", b→"b" in Θ(m·n).
 
-00:02:42.410 --> 00:02:49.297
-Consuming a, a, then b steps cleanly into accept state q three with zero backtracking.
+00:06:00.650 --> 00:06:18.200
+Method 4 (1D Rolling DP): Collapse boolean[m+1][n+1] into a single boolean[n+1] row (Θ(n) space).
+
+00:06:18.360 --> 00:06:40.560
+Two CPU Registers: temp saves old dp[i-1][j] before overwrite; prevDiag shifts dp[i-1][j-1] to j+1.
+
+00:06:40.720 --> 00:07:00.795
+1D Safety Trap: Always overwrite mismatches with FALSE (clearing stale T→F). Peak ≤ 21 bytes (1 L1 cache line)!
+
+00:07:01.500 --> 00:07:21.050
+Method 5 (Thompson NFA): Compile p = "c*a*b" into k+1 = 4 states (star = self-loop + dashed ε bypass).
+
+00:07:21.210 --> 00:07:37.810
+Initial ε-Closure activates {q0, q1, q2} in parallel — exact bijection: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE.
+
+00:07:37.970 --> 00:08:02.095
+Parallel Stream: 'a' → {q1,q2} · 'a' → {q1,q2} · 'b' → {q3} ACCEPT! Exits early whenever active set hits ∅.
+
+00:08:02.800 --> 00:08:29.350
+Head-to-Head on Backtrack Bomb: Naive 824 calls vs 2D/1D DP 81 ops vs Memo 61 calls vs NFA 50 ops.
+
+00:08:29.510 --> 00:08:49.385
+Pick 1D Rolling DP for optimal Θ(n) L1 speed, byte[][] Memo for sparse graphs, or Thompson NFA for early-exit streaming.

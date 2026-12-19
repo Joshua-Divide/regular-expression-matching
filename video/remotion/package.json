@@ -1,0 +1,22 @@
+{
+  "name": "lc10-regex-remotion-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "10-Chapter 1080p Remotion + KaTeX + Kokoro-82M explainer video for LeetCode 10: Regular Expression Matching",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts RegexMasterclass ../regex_matching_explainer.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "katex": "0.19.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.7",
+    "@types/react": "18.3.12",
+    "typescript": "5.7.3"
+  }
+}

@@ -1,51 +1,72 @@
 [
   {
     "num": "01",
-    "scene": "Scene01Hook",
-    "title": "Hook & Atomic x* Quantifier",
+    "id": "simple_cases",
+    "title": "Regular Expression Matching (LC 10)",
     "start": 0.0,
-    "duration": 25.97
+    "duration": 46.95
   },
   {
     "num": "02",
-    "scene": "Scene02GreedyFail",
-    "title": "Why Greedy Matching Fails",
-    "start": 25.97,
-    "duration": 21.84
+    "id": "atomic_tokens",
+    "title": "Atomic x* Quantifiers & Concrete Alignment",
+    "start": 46.95,
+    "duration": 38.75
   },
   {
     "num": "03",
-    "scene": "Scene03RowZeroDP",
-    "title": "2D DP Matrix & Row-0 Star Cascade",
-    "start": 47.81,
-    "duration": 25.03
+    "id": "edge_cases_1",
+    "title": "Greedy Yield-Back, Row-0 Cascade & Trailing Stars",
+    "start": 85.7,
+    "duration": 56.2
   },
   {
     "num": "04",
-    "scene": "Scene04StarTransitions",
-    "title": "Kleene Star OR-Gate & Backtrack Path",
-    "start": 72.85,
-    "duration": 24.07
+    "id": "edge_cases_2",
+    "title": "Anchoring Traps, Mississippi & Backtrack Bomb",
+    "start": 141.9,
+    "duration": 51.95
   },
   {
     "num": "05",
-    "scene": "Scene05Rolling1D",
-    "title": "1D Space-Optimized Rolling DP",
-    "start": 96.92,
-    "duration": 24.57
+    "id": "naive_recursion",
+    "title": "Naive Recursion & Overlapping Subproblems",
+    "start": 193.85,
+    "duration": 41.0
   },
   {
     "num": "06",
-    "scene": "Scene06MemoVsNaive",
-    "title": "Top-Down Memoization vs Exponential Blowup",
-    "start": 121.48,
-    "duration": 23.17
+    "id": "top_down_memo",
+    "title": "Top-Down Memoized DFS with byte[][] Cache",
+    "start": 234.85,
+    "duration": 49.2
   },
   {
     "num": "07",
-    "scene": "Scene07ThompsonNFA",
-    "title": "Thompson NFA Parallel Automaton",
-    "start": 144.65,
-    "duration": 25.3
+    "id": "dp_2d",
+    "title": "Bottom-Up 2D Dynamic Programming Walkthrough",
+    "start": 284.05,
+    "duration": 76.35
+  },
+  {
+    "num": "08",
+    "id": "dp_1d",
+    "title": "1D Space-Optimized Rolling DP (\u0398(n) Space)",
+    "start": 360.4,
+    "duration": 60.85
+  },
+  {
+    "num": "09",
+    "id": "thompson_nfa",
+    "title": "Thompson NFA Parallel State Machine",
+    "start": 421.25,
+    "duration": 61.3
+  },
+  {
+    "num": "10",
+    "id": "all_methods_summary",
+    "title": "All 5 Methods Compared \u2014 Complexity & Tradeoffs",
+    "start": 482.55,
+    "duration": 47.3
   }
 ]

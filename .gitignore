@@ -3,3 +3,6 @@ __pycache__/
 video/media/
 video/synced/
 video/tts/
+video/remotion/node_modules/
+video/remotion/public/audio/
+video/remotion/out/

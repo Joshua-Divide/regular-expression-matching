@@ -2,7 +2,7 @@
   "name": "lc10-regex-remotion-video",
   "version": "1.0.0",
   "private": true,
-  "description": "10-Chapter 1080p Remotion + KaTeX + Kokoro-82M explainer video for LeetCode 10: Regular Expression Matching",
+  "description": "8-Act 30fps 1080p fluid motion cinema Remotion + KaTeX + Kokoro-82M explainer video for LeetCode 10: Regular Expression Matching",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts RegexMasterclass ../regex_matching_explainer.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p"

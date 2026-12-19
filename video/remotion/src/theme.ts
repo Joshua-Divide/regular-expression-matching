@@ -1,112 +1,55 @@
-import { interpolate, spring } from 'remotion';
+// Cinematic Motion Palette & Strict Semantic Color Grammar
+// Rule: NEVER highlight operators (=, +, -, land, lor, etc.), brackets ([ ] ( ) { }), or plain numbers (0, 1, 2).
+// Every variable, array, index, and register carries ONE unmistakable semantic color across the entire video.
 
-export const PAL = {
-  bg:       '#0b0d11',
-  chrome:   '#101318',
-  surface:  '#141820',
-  elev:     '#1b212d',
-  inset:    '#0d1016',
-  line:     '#262e3d',
-  lineHi:   '#3b465c',
+export const C = {
+  // Deep cinema canvas (zero dashboard card walls)
+  bg: '#090C12',
+  bgSoft: '#0E131E',
+  surface: '#131A29',
+  surfaceHi: '#1B2438',
+  border: 'rgba(148, 163, 184, 0.18)',
+  borderHi: 'rgba(148, 163, 184, 0.34)',
 
-  ink:      '#f2f4f8',
-  ink2:     '#a5b0c4',
-  ink3:     '#6a768d',
+  // Neutral typography & ALL operators / brackets / literal numbers
+  ink: '#EEF3FA',
+  neutral: '#D6DEE9', // exact color for operators, brackets, delimiters, plain digits
+  muted: '#8B98AD',
+  dim: '#556175',
 
-  s:        '#5ca8ff',
-  sBg:      'rgba(92, 168, 255, 0.13)',
-  sBd:      'rgba(92, 168, 255, 0.45)',
-
-  p:        '#e8ab42',
-  pBg:      'rgba(232, 171, 66, 0.13)',
-  pBd:      'rgba(232, 171, 66, 0.45)',
-
-  dp:       '#2dd4bf',
-  dpBg:     'rgba(45, 212, 191, 0.13)',
-  dpBd:     'rgba(45, 212, 191, 0.46)',
-
-  star:     '#b48cff',
-  starBg:   'rgba(180, 140, 255, 0.14)',
-  starBd:   'rgba(180, 140, 255, 0.48)',
-
-  dot:      '#f0875b',
-  dotBg:    'rgba(240, 135, 91, 0.14)',
-  dotBd:    'rgba(240, 135, 91, 0.48)',
-
-  ok:       '#42c987',
-  okBg:     'rgba(66, 201, 135, 0.14)',
-  okBd:     'rgba(66, 201, 135, 0.50)',
-
-  bad:      '#f06c7a',
-  badBg:    'rgba(240, 108, 122, 0.14)',
-  badBd:    'rgba(240, 108, 122, 0.50)',
-
-  nfa:      '#8392ff',
-  nfaBg:    'rgba(131, 146, 255, 0.14)',
-  nfaBd:    'rgba(131, 146, 255, 0.48)',
+  // Distinct Semantic Variable / Array / Index Colors
+  s: '#60A5FA',        // Sky Blue: string s, length m
+  i: '#38BDF8',        // Electric Cyan: row index i (distinct from s!)
+  p: '#F59E0B',        // Warm Amber: pattern p, length n, token count k
+  j: '#FB923C',        // Tangerine Orange: col index j (distinct from p!)
+  dp: '#2DD4BF',       // Teal: dp array / table
+  memo: '#C084FC',     // Soft Violet: memo cache & dfs() function
+  star: '#A78BFA',     // Indigo-Violet: Kleene '*', NFA states q_0..q_k, curr, next
+  prevDiag: '#F472B6', // Rose Pink: 1D prevDiag scalar register
+  temp: '#34D399',     // Mint: 1D temp scalar register
+  ok: '#4ADE80',       // Emerald: match, first, TRUE, winning path
+  bad: '#F87171',      // Coral Red: FALSE, mismatch, conflict, exponential blowup
 } as const;
 
 export const FONT = {
-  sans:  '"Segoe UI", Inter, system-ui, -apple-system, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif',
-  mono:  'Consolas, "JetBrains Mono", ui-monospace, monospace',
+  sans: '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif',
+  mono: '"JetBrains Mono", "Cascadia Code", "Consolas", monospace',
 } as const;
 
-export type SemanticKey = 's' | 'p' | 'dp' | 'star' | 'dot' | 'ok' | 'bad' | 'nfa';
+// Smooth easing helpers for fluid Remotion choreography
+export const easeOutCubic = (t: number): number => {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - c, 3);
+};
 
-/** Wrap ONLY semantic identifiers/concepts in KaTeX \textcolor — NEVER operators or brackets */
-export function tc(key: SemanticKey, tex: string): string {
-  return `\\textcolor{${PAL[key]}}{${tex}}`;
-}
+export const easeInOutCubic = (t: number): number => {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+};
 
-export interface CueRecord {
-  beat: string;
-  caption: string;
-  startSec: number;
-  endSec: number;
-  startFrame: number;
-  endFrame: number;
-}
+export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
-export interface ChapterRecord {
-  num: string;
-  id: string;
-  eyebrow: string;
-  title: string;
-  audioFile: string;
-  globalStartFrame: number;
-  durationFrames: number;
-  startSec: number;
-  durationSec: number;
-  cues: CueRecord[];
-}
+export const prog = (frame: number, start: number, dur: number): number =>
+  clamp01((frame - start) / Math.max(1, dur));
 
-export function getBeat(cues: CueRecord[], beat: string): CueRecord {
-  return cues.find((c) => c.beat === beat) ?? cues[0];
-}
-
-export function beatSpring(frame: number, startFrame: number, fps = 20, damping = 14): number {
-  if (frame < startFrame) return 0;
-  return spring({ frame: frame - startFrame, fps, config: { damping, stiffness: 120, mass: 0.7 } });
-}
-
-export function beatProgress(frame: number, cue: CueRecord): number {
-  return interpolate(frame, [cue.startFrame, cue.endFrame], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-}
-
-export function isBeatActive(frame: number, cue: CueRecord): boolean {
-  return frame >= cue.startFrame && frame <= cue.endFrame + 8;
-}
-
-export function isBeatReached(frame: number, cue: CueRecord): boolean {
-  return frame >= cue.startFrame;
-}
-
-export function fmtTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;

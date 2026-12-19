@@ -245,20 +245,18 @@ npx serve .
 
 ## 8. Motion Explainer Video (Official Remotion + KaTeX + Kokoro-82M TTS)
 
-The repository includes a full **1080p 10-chapter Remotion React motion explainer** (`video/regex_matching_explainer.mp4`, ~8m 50s) rendered natively with official `remotion` (`4.0.550`), real bundled `katex` (`0.19.1`) LaTeX math, full-frame diagrams, synchronized Kokoro-82M narration (`am_michael`), and both WebVTT (`video/subtitles.vtt`) and SubRip (`video/subtitles.srt`) subtitle files — playable right inside the web studio (`V` shortcut):
+The repository includes a **30 fps 1080p 8-act fluid motion cinema explainer** (`video/regex_matching_explainer.mp4`, ~7m 03s) built natively with official `remotion` (`4.0.550`), real bundled `katex` (`0.19.1`) LaTeX math using strict semantic variable coloring (neutral operators, brackets, and plain digits; distinct consistent colors for arrays, strings, patterns, indices, and registers), De Casteljau animated Bezier arrows, synchronized Kokoro-82M narration (`am_michael`), and both WebVTT (`video/subtitles.vtt`) and SubRip (`video/subtitles.srt`) subtitle files — playable right inside the web studio (`V` shortcut):
 
-| Chapter | Start | Topic |
+| Act | Start | Topic & Core Visual Transformation |
 | :--- | :--- | :--- |
-| **01** | `0:00` | Problem Rules & 3 Simple Examples (`"aa"/"a"`, `"aa"/"a*"`, `"ab"/".*"`) |
-| **02** | `0:47` | Atomic `x*` Quantifiers, Kleene Set LaTeX & Concrete Alignment (`"aab"/"c*a*b"`) |
-| **03** | `1:26` | Edge Cases I: Greedy Yield-Back (`"aaa"/"a*a"`), Row-0 Cascade & Trailing `b*` |
-| **04** | `2:22` | Edge Cases II: Anchoring Traps, `mississippi` (FALSE ↔ TRUE) & Backtrack Bomb |
-| **05** | `3:14` | Method 1: Naive Recursion, KaTeX Suffix Recurrence & Exponential Explosion |
-| **06** | `3:55` | Method 2: Top-Down Memoized DFS (`byte[][]` Cache, `O(1)` Pruning & 60% Skipped) |
-| **07** | `4:44` | Method 3: Bottom-Up 2D DP Walkthrough, Master Recurrence & Backtrack Path |
-| **08** | `6:00` | Method 4: 1D Space-Optimized Rolling DP (`prevDiag`, `temp`, Stale Clear & L1 Cache) |
-| **09** | `7:01` | Method 5: Thompson NFA Parallel Automaton, `ε`-Closure & Exact DP Bijection |
-| **10** | `8:03` | All 5 Methods Head-to-Head Comparison, Benchmark Bars & Choice Guide |
+| **01** | `0:00` | The Problem & Simple Cases — kinetic anchoring (`"aa"/"a"`), star cloning (`"aa"/"a*"`), and independent dots (`"ab"/".*"`) |
+| **02** | `0:37` | Atomic `x*` & Why Greedy Fails — physical token fusion (`"c*a*b"`), greedy yield-back rewind (`"aaa"/"a*a"`), and Row-0 cascades |
+| **03** | `1:25` | Method 1: Naive Recursion Tree — full 15-node hierarchical tree, duplicate equivalence arcs & why it explodes to `824` calls (`O(2^(m+n))`) |
+| **04** | `2:16` | Method 2: Top-Down `byte[][]` Memo — `O(1)` cache-hit beam physically collapsing duplicate subtrees (`824 → 61` calls, `60%` skipped) |
+| **05** | `3:08` | Method 3: Bottom-Up 2D DP — removing recursion stack, Row-0 skip arches, Star OR-Gate, emerald backtrack beam & row-dependency insight |
+| **06** | `4:19` | Method 4: 1D Space-Optimized DP — folding `m + 1` rows into ONE `21 B` L1-cache row, sliding `prevDiag`/`temp` registers & stale `T → F` guard |
+| **07** | `5:15` | Method 5: Thompson NFA Automaton — atoms morphing into circular states `q0..q3`, tangent self-loops, traveling stream orb, DP duality & RE2 early exit |
+| **08** | `6:13` | All 5 Methods Compared — animated log-scale Backtrack Bomb benchmarks, why every leap improves performance & engineering choice guide |
 
 ### Reproducing the Remotion + Kokoro TTS Pipeline
 ```bash

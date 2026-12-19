@@ -2406,47 +2406,39 @@ input, select { font: inherit; color: inherit; }
           </div>
         </div>
         <div class="s-card" style="max-height:62vh;overflow-y:auto">
-          <div class="sec-hdr"><span>10 Chapters · 8:50 · Remotion + KaTeX + Kokoro</span><span>Click to Seek</span></div>
+          <div class="sec-hdr"><span>8 Acts · 7:03 · 30fps Remotion + KaTeX + Kokoro</span><span>Click to Seek</span></div>
           <div class="chap-list" id="vidChapters">
             <button class="chap-btn" data-seek="0">
-              <div class="chap-top"><span class="chap-title">1. Problem Rules &amp; Simple Examples</span><span class="chap-time">0:00</span></div>
-              <div class="chap-desc">Full-string anchoring ("aa"/"a"), basic star ("aa"/"a*"), and wildcard ("ab"/".*").</div>
+              <div class="chap-top"><span class="chap-title">1. The Problem &amp; Simple Cases</span><span class="chap-time">0:00</span></div>
+              <div class="chap-desc">Full-string anchoring ("aa"/"a"), Kleene star expansion ("aa"/"a*"), and dot wildcards ("ab"/".*").</div>
             </button>
-            <button class="chap-btn" data-seek="46.95">
-              <div class="chap-top"><span class="chap-title">2. Atomic x* Quantifiers &amp; Alignment</span><span class="chap-time">0:47</span></div>
-              <div class="chap-desc">Kleene closure LaTeX set semantics and concrete token mapping on "aab" vs "c*a*b".</div>
+            <button class="chap-btn" data-seek="37.37">
+              <div class="chap-top"><span class="chap-title">2. Atomic x* &amp; Why Greedy Fails</span><span class="chap-time">0:37</span></div>
+              <div class="chap-desc">Physical token fusion ("c*a*b"), greedy yield-back trap ("aaa"/"a*a"), and empty Row-0 cascades.</div>
             </button>
-            <button class="chap-btn" data-seek="85.7">
-              <div class="chap-top"><span class="chap-title">3. Edge Cases I: Greedy, Row 0 &amp; Trailing *</span><span class="chap-time">1:26</span></div>
-              <div class="chap-desc">Yield-back trap ("aaa"/"a*a"), Row-0 cascade ("b"/"a*c*b"), and post-EOF "ab*".</div>
+            <button class="chap-btn" data-seek="85.23">
+              <div class="chap-top"><span class="chap-title">3. Method 1: Naive Recursion Tree</span><span class="chap-time">1:25</span></div>
+              <div class="chap-desc">Full hierarchical recursion tree &amp; why overlapping states explode to 824 calls (O(2^(m+n))).</div>
             </button>
-            <button class="chap-btn" data-seek="141.9">
-              <div class="chap-top"><span class="chap-title">4. Edge Cases II: Traps, Mississippi &amp; Bomb</span><span class="chap-time">2:22</span></div>
-              <div class="chap-desc">Suffix/min-length traps, Mississippi FALSE vs TRUE, and 824-call Backtrack Bomb.</div>
+            <button class="chap-btn" data-seek="136.47">
+              <div class="chap-top"><span class="chap-title">4. Method 2: Top-Down byte[][] Memo</span><span class="chap-time">2:16</span></div>
+              <div class="chap-desc">O(1) cache-hit subtree collapse: 824 → 61 calls (−92.6%), 60% cells skipped, zero boxing.</div>
             </button>
-            <button class="chap-btn" data-seek="193.85">
-              <div class="chap-top"><span class="chap-title">5. Method 1: Naive Recursion Blowup</span><span class="chap-time">3:14</span></div>
-              <div class="chap-desc">Formal KaTeX suffix recurrence and overlapping subproblems exploding to O(2^(m+n)).</div>
+            <button class="chap-btn" data-seek="187.57">
+              <div class="chap-top"><span class="chap-title">5. Method 3: Bottom-Up 2D DP</span><span class="chap-time">3:08</span></div>
+              <div class="chap-desc">Removing call-stack overhead, Row-0 skip arches, Star OR-Gate, and emerald backtrack beam.</div>
             </button>
-            <button class="chap-btn" data-seek="234.85">
-              <div class="chap-top"><span class="chap-title">6. Method 2: Top-Down byte[][] Memo DFS</span><span class="chap-time">3:55</span></div>
-              <div class="chap-desc">O(1) cache hits, sparse reachability (60% skipped), and zero Java Boolean boxing.</div>
+            <button class="chap-btn" data-seek="258.87">
+              <div class="chap-top"><span class="chap-title">6. Method 4: 1D Space-Optimized DP</span><span class="chap-time">4:19</span></div>
+              <div class="chap-desc">Folding m+1 rows into ONE 21 B L1-cache row with sliding prevDiag/temp registers &amp; T→F guard.</div>
             </button>
-            <button class="chap-btn" data-seek="284.05">
-              <div class="chap-top"><span class="chap-title">7. Method 3: Bottom-Up 2D DP Walkthrough</span><span class="chap-time">4:44</span></div>
-              <div class="chap-desc">Master LaTeX recurrence, Row-0 skip arcs, Kleene OR-Gate, and emerald backtrack path.</div>
+            <button class="chap-btn" data-seek="315.1">
+              <div class="chap-top"><span class="chap-title">7. Method 5: Thompson NFA Automaton</span><span class="chap-time">5:15</span></div>
+              <div class="chap-desc">Atoms morphing into parallel state machine, self-loops, exact DP duality, and RE2 early exit.</div>
             </button>
-            <button class="chap-btn" data-seek="360.4">
-              <div class="chap-top"><span class="chap-title">8. Method 4: 1D Space-Optimized Rolling DP</span><span class="chap-time">6:00</span></div>
-              <div class="chap-desc">Single boolean[n+1] L1 cache row, prevDiag &amp; temp registers, and stale T→F clears.</div>
-            </button>
-            <button class="chap-btn" data-seek="421.25">
-              <div class="chap-top"><span class="chap-title">9. Method 5: Thompson NFA Automaton</span><span class="chap-time">7:01</span></div>
-              <div class="chap-desc">Parallel ε-closure waves, self-loops, exact NFA↔DP bijection, and early exit.</div>
-            </button>
-            <button class="chap-btn" data-seek="482.55">
-              <div class="chap-top"><span class="chap-title">10. All 5 Methods Compared &amp; Choice Guide</span><span class="chap-time">8:03</span></div>
-              <div class="chap-desc">Head-to-head complexity table, Backtrack Bomb bars, and production tradeoffs.</div>
+            <button class="chap-btn" data-seek="372.67">
+              <div class="chap-top"><span class="chap-title">8. All 5 Methods Compared</span><span class="chap-time">6:13</span></div>
+              <div class="chap-desc">Every leap's exact speedup, Backtrack Bomb log bars, and when to pick 1D DP, Memo, or NFA.</div>
             </button>
           </div>
         </div>
@@ -4628,14 +4620,14 @@ input, select { font: inherit; color: inherit; }
         const up = box(`[data-gj="${step.j}"]`);
         if (up) {
           const solid = !!step.eatVal;
-          out += `<line x1="${up.x}" y1="${up.y + up.h * 0.5}" x2="${dst.x}" y2="${dst.y - dst.h * 0.5 - 3}" stroke="${pal.dot}" stroke-width="${solid ? 2.3 : 1.6}" ${solid ? '' : 'stroke-dasharray="4 3"'} opacity="${solid ? 0.96 : 0.55}" marker-end="url(#r-dot)"/>`;
+          out += `<line x1="${up.x}" y1="${up.y + up.h * 0.5 + 2}" x2="${dst.x}" y2="${dst.y - dst.h * 0.5 - 16}" stroke="${pal.dot}" stroke-width="${solid ? 2.3 : 1.6}" ${solid ? '' : 'stroke-dasharray="4 3"'} opacity="${solid ? 0.96 : 0.55}" marker-end="url(#r-dot)"/>`;
         }
       }
     } else if (step.kind === 'direct') {
       const diag = box(`[data-gj="${step.j - 1}"]`);
       if (diag) {
         const solid = !!step.res;
-        out += `<line x1="${diag.x + 6}" y1="${diag.y + diag.h * 0.5}" x2="${dst.x - 6}" y2="${dst.y - dst.h * 0.5 - 3}" stroke="${pal.dp}" stroke-width="${solid ? 2.3 : 1.6}" ${solid ? '' : 'stroke-dasharray="4 3"'} opacity="${solid ? 0.96 : 0.55}" marker-end="url(#r-dp)"/>`;
+        out += `<line x1="${diag.x + 8}" y1="${diag.y + diag.h * 0.5 + 2}" x2="${dst.x - 8}" y2="${dst.y - dst.h * 0.5 - 16}" stroke="${pal.dp}" stroke-width="${solid ? 2.3 : 1.6}" ${solid ? '' : 'stroke-dasharray="4 3"'} opacity="${solid ? 0.96 : 0.55}" marker-end="url(#r-dp)"/>`;
       }
     }
     svg.innerHTML = out;
@@ -4772,16 +4764,24 @@ input, select { font: inherit; color: inherit; }
       svg.setAttribute('height', maxY);
     }
 
-    let out = '';
+    let out = `<defs>
+      <marker id="mt-hit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.star}"/></marker>
+      <marker id="mt-ok"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.ok}"/></marker>
+      <marker id="mt-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.bad}"/></marker>
+      <marker id="mt-act" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.nfa}"/></marker>
+    </defs>`;
     edges.forEach(e => {
       const a = pos.get(e.from), b = pos.get(e.to);
       if (!a || !b) return;
       const stroke = e.kind === 'hit' ? pal.star : e.kind === 'ok' ? pal.ok : e.kind === 'bad' ? pal.bad : pal.nfa;
+      const mId = e.kind === 'hit' ? 'mt-hit' : e.kind === 'ok' ? 'mt-ok' : e.kind === 'bad' ? 'mt-bad' : 'mt-act';
       const dash = e.kind === 'hit' ? 'stroke-dasharray="4 3"' : '';
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      out += `<path d="M ${a.x} ${a.y + NODE_H / 2} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y - NODE_H / 2}" fill="none" stroke="${stroke}" stroke-width="${e.kind === 'active' ? 2.2 : 1.6}" ${dash} opacity="${e.kind === 'bad' ? 0.58 : 0.92}"/>`;
+      const sy = a.y + NODE_H / 2 + 1;
+      const ey = b.y - NODE_H / 2 - 4;
+      const mx = (a.x + b.x) / 2, my = (sy + ey) / 2;
+      out += `<path d="M ${a.x} ${sy} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${ey}" fill="none" stroke="${stroke}" stroke-width="${e.kind === 'active' ? 2.2 : 1.6}" ${dash} opacity="${e.kind === 'bad' ? 0.62 : 0.94}" marker-end="url(#${mId})"/>`;
       if (e.label) {
-        out += `<rect x="${mx - 17}" y="${my - 9}" width="34" height="16" rx="4" fill="${pal.inset}" stroke="${pal.line}" stroke-width="0.9"/>`;
+        out += `<rect x="${mx - 18}" y="${my - 9}" width="36" height="16" rx="4" fill="${pal.inset}" stroke="${stroke}" stroke-opacity="0.55" stroke-width="0.9"/>`;
         out += `<text x="${mx}" y="${my + 3}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700" fill="${stroke}">${esc(e.label)}</text>`;
       }
     });
@@ -4904,6 +4904,7 @@ input, select { font: inherit; color: inherit; }
     let out = `
       <defs>
         <marker id="nfa-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.lineHi}"/></marker>
+        <marker id="nfa-arr-nfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.nfa}"/></marker>
         <marker id="nfa-arr-star" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.star}"/></marker>
         <marker id="nfa-arr-dot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1,1 L9,5 L1,9 z" fill="${pal.dot}"/></marker>
       </defs>`;
@@ -4911,7 +4912,7 @@ input, select { font: inherit; color: inherit; }
     // Crisp START pointer with generous clearance (PAD_L = 94)
     const startX1 = cx(0) - 74;
     const startX2 = cx(0) - R - 8;
-    out += `<line x1="${startX1}" y1="${CY}" x2="${startX2}" y2="${CY}" stroke="${pal.nfa}" stroke-width="2" marker-end="url(#nfa-arr)"/>`;
+    out += `<line x1="${startX1}" y1="${CY}" x2="${startX2}" y2="${CY}" stroke="${pal.nfa}" stroke-width="2" marker-end="url(#nfa-arr-nfa)"/>`;
     out += `<text x="${(startX1 + startX2) / 2 - 2}" y="${CY - 10}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="${pal.nfa}">START</text>`;
 
     for (let q = 0; q < k; q++) {

@@ -1,385 +1,312 @@
 {
-  "fps": 20,
+  "fps": 30,
   "width": 1920,
   "height": 1080,
-  "totalFrames": 10597,
-  "totalDurationSec": 529.85,
-  "chapters": [
+  "totalFrames": 12676,
+  "totalSeconds": 422.533,
+  "totalTimeLabel": "7:03",
+  "acts": [
     {
-      "num": "01",
-      "id": "simple_cases",
-      "eyebrow": "Problem Rules & Simple Examples",
-      "title": "Regular Expression Matching (LC 10)",
-      "audioFile": "audio/ch01.wav",
-      "globalStartFrame": 0,
-      "durationFrames": 939,
+      "id": "act01",
+      "number": 1,
+      "title": "The Problem & Simple Cases",
+      "desc": "Full-string anchoring, dot wildcards, and basic Kleene star expansion.",
+      "audioFile": "audio/act01.wav",
+      "startFrame": 0,
+      "durationFrames": 1121,
       "startSec": 0.0,
-      "durationSec": 46.95,
-      "cues": [
+      "durationSec": 37.367,
+      "beats": [
         {
-          "beat": "intro",
-          "caption": "LC 10: Match the ENTIRE string s with pattern p using '.' (any 1 char) and '*' (0+ of preceding element).",
-          "startSec": 0.25,
-          "endSec": 14.425,
-          "startFrame": 5,
-          "endFrame": 288
+          "index": 0,
+          "caption": "Goal: Does pattern p generate the ENTIRE string s from start to finish?",
+          "localStartSec": 0.25,
+          "localEndSec": 13.1,
+          "localStartFrame": 8,
+          "localEndFrame": 393
         },
         {
-          "beat": "ex1",
-          "caption": "Example 1: s = \"aa\", p = \"a\" \u2192 FALSE (full-string anchoring rejects partial matches).",
-          "startSec": 14.585,
-          "endSec": 26.46,
-          "startFrame": 292,
-          "endFrame": 529
+          "index": 1,
+          "caption": "Full-string anchoring: \"aa\" vs \"a\" \u2192 FALSE (leftover 'a' cannot be ignored).",
+          "localStartSec": 13.4,
+          "localEndSec": 23.6,
+          "localStartFrame": 402,
+          "localEndFrame": 708
         },
         {
-          "beat": "ex2",
-          "caption": "Example 2: s = \"aa\", p = \"a*\" \u2192 TRUE (a* repeats \"a\" 2\u00d7 to cover \"aa\").",
-          "startSec": 26.62,
-          "endSec": 36.245,
-          "startFrame": 532,
-          "endFrame": 725
-        },
-        {
-          "beat": "ex3",
-          "caption": "Example 3: s = \"ab\", p = \".*\" \u2192 TRUE (\".*\" expands to \"..\" matching any 2 characters).",
-          "startSec": 36.405,
-          "endSec": 46.48,
-          "startFrame": 728,
-          "endFrame": 930
+          "index": 2,
+          "caption": "\"aa\" vs \"a*\" \u2192 TRUE (2 copies)  \u00b7  \"ab\" vs \".*\" \u2192 TRUE (independent dots).",
+          "localStartSec": 23.9,
+          "localEndSec": 36.8,
+          "localStartFrame": 717,
+          "localEndFrame": 1104
         }
       ]
     },
     {
-      "num": "02",
-      "id": "atomic_tokens",
-      "eyebrow": "Fundamental Mental Model",
-      "title": "Atomic x* Quantifiers & Concrete Alignment",
-      "audioFile": "audio/ch02.wav",
-      "globalStartFrame": 939,
-      "durationFrames": 775,
-      "startSec": 46.95,
-      "durationSec": 38.75,
-      "cues": [
+      "id": "act02",
+      "number": 2,
+      "title": "Atomic x* & Why Greedy Fails",
+      "desc": "Fusing x* into indivisible atoms, greedy yield-back, empty Row 0, and backtrack traps.",
+      "audioFile": "audio/act02.wav",
+      "startFrame": 1121,
+      "durationFrames": 1436,
+      "startSec": 37.367,
+      "durationSec": 47.867,
+      "beats": [
         {
-          "beat": "never_alone",
-          "caption": "Star never stands alone: p = \"c*a*b\" fuses into 3 atomic tokens: [c*], [a*], and [b].",
-          "startSec": 0.25,
-          "endSec": 14.375,
-          "startFrame": 5,
-          "endFrame": 288
+          "index": 0,
+          "caption": "Key Insight: A star fuses with its preceding char \u2014 \"c*a*b\" is 3 atomic tokens.",
+          "localStartSec": 0.25,
+          "localEndSec": 14.75,
+          "localStartFrame": 8,
+          "localEndFrame": 442
         },
         {
-          "beat": "zero_copy",
-          "caption": "Zero-copy skip: [c*] chooses 0\u00d7 \u2192 \u03b5, vanishing cleanly without consuming s.",
-          "startSec": 14.535,
-          "endSec": 27.16,
-          "startFrame": 291,
-          "endFrame": 543
+          "index": 1,
+          "caption": "Why Greedy Fails: \"aaa\" vs \"a*a\" \u2014 a* must yield one 'a' back for the trailing 'a'.",
+          "localStartSec": 15.05,
+          "localEndSec": 28.45,
+          "localStartFrame": 452,
+          "localEndFrame": 854
         },
         {
-          "beat": "repeat_copy",
-          "caption": "Full alignment: c* \u2192 \u03b5 (0\u00d7) \u00b7 a* \u2192 \"aa\" (2\u00d7) \u00b7 b \u2192 \"b\" (1\u00d7) \u21d2 TRUE.",
-          "startSec": 27.32,
-          "endSec": 38.27,
-          "startFrame": 546,
-          "endFrame": 765
+          "index": 2,
+          "caption": "Empty cascades (\"b\" vs \"a*c*b\") & repeated stars prove local greedy decisions fail.",
+          "localStartSec": 28.75,
+          "localEndSec": 47.3,
+          "localStartFrame": 863,
+          "localEndFrame": 1419
         }
       ]
     },
     {
-      "num": "03",
-      "id": "edge_cases_1",
-      "eyebrow": "Edge Cases \u00b7 Part 1",
-      "title": "Greedy Yield-Back, Row-0 Cascade & Trailing Stars",
-      "audioFile": "audio/ch03.wav",
-      "globalStartFrame": 1714,
-      "durationFrames": 1124,
-      "startSec": 85.7,
-      "durationSec": 56.2,
-      "cues": [
+      "id": "act03",
+      "number": 3,
+      "title": "Method 1: Naive Recursion Tree",
+      "desc": "Our first exact algorithm \u2014 and why overlapping subtrees explode to O(2^(m+n)).",
+      "audioFile": "audio/act03.wav",
+      "startFrame": 2557,
+      "durationFrames": 1537,
+      "startSec": 85.233,
+      "durationSec": 51.233,
+      "beats": [
         {
-          "beat": "greedy_trap",
-          "caption": "Edge Case 1 (Greedy Trap): s = \"aaa\", p = \"a*a\" \u2014 greedy a* eats all 3 chars and starves trailing \"a\"!",
-          "startSec": 0.25,
-          "endSec": 18.575,
-          "startFrame": 5,
-          "endFrame": 372
+          "index": 0,
+          "caption": "Method 1 (Naive Recursion): When p[j + 1] = '*', branch into 0\u00d7 skip (j + 2) or 1+\u00d7 eat (i + 1).",
+          "localStartSec": 0.25,
+          "localEndSec": 16.275,
+          "localStartFrame": 8,
+          "localEndFrame": 488
         },
         {
-          "beat": "yield_back",
-          "caption": "Yield-Back Fix: a* consumes 2\u00d7 (\"aa\") and yields final \"a\" to literal a \u21d2 TRUE.",
-          "startSec": 18.735,
-          "endSec": 31.135,
-          "startFrame": 375,
-          "endFrame": 623
+          "index": 1,
+          "caption": "Both choices explore every split \u2014 solving greedy yield-back & empty traps exactly.",
+          "localStartSec": 16.575,
+          "localEndSec": 31.725,
+          "localStartFrame": 497,
+          "localEndFrame": 952
         },
         {
-          "beat": "row0_cascade",
-          "caption": "Edge Case 2 (Row-0 Cascade): s = \"b\", p = \"a*c*b\" \u2014 chained leading stars match \u03b5 via j \u2212 2.",
-          "startSec": 31.295,
-          "endSec": 43.845,
-          "startFrame": 626,
-          "endFrame": 877
-        },
-        {
-          "beat": "trailing_star",
-          "caption": "Edge Case 3 (Trailing Star): s = \"a\", p = \"ab*\" \u2014 b* skips with 0\u00d7 even after s is exhausted \u21d2 TRUE.",
-          "startSec": 44.005,
-          "endSec": 55.705,
-          "startFrame": 880,
-          "endFrame": 1114
+          "index": 2,
+          "caption": "The Bottleneck: Only 90 unique (i, j) pairs exist, yet naive DFS explodes to 824 calls \u2192 O(2^(m+n)).",
+          "localStartSec": 32.025,
+          "localEndSec": 50.675,
+          "localStartFrame": 961,
+          "localEndFrame": 1520
         }
       ]
     },
     {
-      "num": "04",
-      "id": "edge_cases_2",
-      "eyebrow": "Edge Cases \u00b7 Part 2",
-      "title": "Anchoring Traps, Mississippi & Backtrack Bomb",
-      "audioFile": "audio/ch04.wav",
-      "globalStartFrame": 2838,
-      "durationFrames": 1039,
-      "startSec": 141.9,
-      "durationSec": 51.95,
-      "cues": [
+      "id": "act04",
+      "number": 4,
+      "title": "Method 2: Top-Down byte[][] Memo",
+      "desc": "Does caching improve it? Collapsing 824 calls into 61 with zero-boxing byte[][].",
+      "audioFile": "audio/act04.wav",
+      "startFrame": 4094,
+      "durationFrames": 1533,
+      "startSec": 136.467,
+      "durationSec": 51.1,
+      "beats": [
         {
-          "beat": "suffix_trap",
-          "caption": "Edge Cases 4 & 5: \"ab\" vs \".*c\" \u2192 FALSE (anchoring trap) \u00b7 \"a\" vs \".*..a*\" \u2192 FALSE (min length \u2265 2).",
-          "startSec": 0.25,
-          "endSec": 19.2,
-          "startFrame": 5,
-          "endFrame": 384
+          "index": 0,
+          "caption": "Why Memoize? Store each solved (i, j) once in byte[][] memo (0 = unseen, +1 = T, -1 = F).",
+          "localStartSec": 0.25,
+          "localEndSec": 14.175,
+          "localStartFrame": 8,
+          "localEndFrame": 425
         },
         {
-          "beat": "mississippi",
-          "caption": "Edge Case 6 (Mississippi): \"mis*is*p*.\" \u2192 FALSE (missing \"i\"), while \"mis*is*ip*.\" \u2192 TRUE.",
-          "startSec": 19.36,
-          "endSec": 32.885,
-          "startFrame": 387,
-          "endFrame": 658
+          "index": 1,
+          "caption": "O(1) Cache Hit: Reusing memo[1][2] prunes the entire duplicate subtree instantly.",
+          "localStartSec": 14.475,
+          "localEndSec": 28.0,
+          "localStartFrame": 434,
+          "localEndFrame": 840
         },
         {
-          "beat": "backtrack_bomb",
-          "caption": "Edge Case 7 (Backtrack Bomb): \"aaaaaaab\" vs \"a*a*a*a*c\" explodes naive recursion to 824+ calls (\u03a9(2^min(m,n))).",
-          "startSec": 33.045,
-          "endSec": 51.47,
-          "startFrame": 661,
-          "endFrame": 1029
+          "index": 2,
+          "caption": "Massive Improvement: O(2^(m+n)) \u2192 O(m\u00b7n) \u00b7 824 \u2192 61 calls (\u221292.6%) \u00b7 60% of table skipped!",
+          "localStartSec": 28.3,
+          "localEndSec": 50.525,
+          "localStartFrame": 849,
+          "localEndFrame": 1516
         }
       ]
     },
     {
-      "num": "05",
-      "id": "naive_recursion",
-      "eyebrow": "Method 1 of 5 \u00b7 Baseline",
-      "title": "Naive Recursion & Overlapping Subproblems",
-      "audioFile": "audio/ch05.wav",
-      "globalStartFrame": 3877,
-      "durationFrames": 820,
-      "startSec": 193.85,
-      "durationSec": 41.0,
-      "cues": [
+      "id": "act05",
+      "number": 5,
+      "title": "Method 3: Bottom-Up 2D DP",
+      "desc": "Eliminating recursion overhead with a clean iterative prefix matrix and exact arrows.",
+      "audioFile": "audio/act05.wav",
+      "startFrame": 5627,
+      "durationFrames": 2139,
+      "startSec": 187.567,
+      "durationSec": 71.3,
+      "beats": [
         {
-          "beat": "recurrence",
-          "caption": "Method 1 (Naive Recursion): Look ahead at p[j+1] == '*' and branch into match(i, j+2) \u2228 (first \u2227 match(i+1, j)).",
-          "startSec": 0.25,
-          "endSec": 22.775,
-          "startFrame": 5,
-          "endFrame": 456
+          "index": 0,
+          "caption": "Why Bottom-Up 2D DP? Removes recursion stack overhead & builds prefixes in sequential memory order.",
+          "localStartSec": 0.25,
+          "localEndSec": 18.075,
+          "localStartFrame": 8,
+          "localEndFrame": 542
         },
         {
-          "beat": "explosion",
-          "caption": "Overlapping subproblems (1,2), (1,4), (2,2) get re-solved exponentially many times \u2192 O(2^(m+n)) TLE!",
-          "startSec": 22.935,
-          "endSec": 40.535,
-          "startFrame": 459,
-          "endFrame": 811
+          "index": 1,
+          "caption": "Row 0 Cascade: dp[0][0] = TRUE, then dp[0][j] = dp[0][j - 2] hops across c* and a*.",
+          "localStartSec": 18.375,
+          "localEndSec": 35.45,
+          "localStartFrame": 551,
+          "localEndFrame": 1064
+        },
+        {
+          "index": 2,
+          "caption": "Star OR-Gate: dp[i][j] = dp[i][j - 2] (0\u00d7 skip)  \u2228  (match \u2227 dp[i - 1][j]) (1+\u00d7 eat).",
+          "localStartSec": 35.75,
+          "localEndSec": 52.425,
+          "localStartFrame": 1072,
+          "localEndFrame": 1573
+        },
+        {
+          "index": 3,
+          "caption": "Notice the arrows: Row i ONLY reads Row i - 1 and Row i \u2014 earlier rows are never needed again!",
+          "localStartSec": 52.725,
+          "localEndSec": 70.75,
+          "localStartFrame": 1582,
+          "localEndFrame": 2122
         }
       ]
     },
     {
-      "num": "06",
-      "id": "top_down_memo",
-      "eyebrow": "Method 2 of 5 \u00b7 Top-Down DP",
-      "title": "Top-Down Memoized DFS with byte[][] Cache",
-      "audioFile": "audio/ch06.wav",
-      "globalStartFrame": 4697,
-      "durationFrames": 984,
-      "startSec": 234.85,
-      "durationSec": 49.2,
-      "cues": [
+      "id": "act06",
+      "number": 6,
+      "title": "Method 4: 1D Space-Optimized DP",
+      "desc": "Why folding the 2D table into a single L1-cache row improves space to O(n).",
+      "audioFile": "audio/act06.wav",
+      "startFrame": 7766,
+      "durationFrames": 1687,
+      "startSec": 258.867,
+      "durationSec": 56.233,
+      "beats": [
         {
-          "beat": "cache_grid",
-          "caption": "Method 2 (Top-Down Memo): Primitive byte[m+1][n+1] memo (0 = unseen, +1 = TRUE, -1 = FALSE) avoids boxing.",
-          "startSec": 0.25,
-          "endSec": 18.775,
-          "startFrame": 5,
-          "endFrame": 376
+          "index": 0,
+          "caption": "Why Fold to 1D? Drop O(m\u00b7n) space \u2192 optimal \u0398(n) \u2014 \u2264 21 bytes fits in ONE L1 CPU cache line!",
+          "localStartSec": 0.25,
+          "localEndSec": 18.325,
+          "localStartFrame": 8,
+          "localEndFrame": 550
         },
         {
-          "beat": "cache_hit",
-          "caption": "O(1) CACHE HIT prunes duplicate subtrees instantly; short-circuit || skips unnecessary 1+\u00d7 calls.",
-          "startSec": 18.935,
-          "endSec": 33.96,
-          "startFrame": 379,
-          "endFrame": 679
+          "index": 1,
+          "caption": "In-Place Protocol: snapshot temp \u2190 dp[j], compute dp[j] using prevDiag, then prevDiag \u2190 temp.",
+          "localStartSec": 18.625,
+          "localEndSec": 36.45,
+          "localStartFrame": 559,
+          "localEndFrame": 1094
         },
         {
-          "beat": "lazy_win",
-          "caption": "Lazy Reachability Win: 824 naive calls \u2192 61 memo calls (36/90 cells visited, 60% skipped) in O(m\u00b7n) time.",
-          "startSec": 34.12,
-          "endSec": 48.745,
-          "startFrame": 682,
-          "endFrame": 975
+          "index": 2,
+          "caption": "Critical 1D Guard: Explicitly clear stale TRUE \u2192 FALSE on mismatch. Optimal \u0398(n) space & L1 speed!",
+          "localStartSec": 36.75,
+          "localEndSec": 55.675,
+          "localStartFrame": 1102,
+          "localEndFrame": 1670
         }
       ]
     },
     {
-      "num": "07",
-      "id": "dp_2d",
-      "eyebrow": "Method 3 of 5 \u00b7 Bottom-Up Table",
-      "title": "Bottom-Up 2D Dynamic Programming Walkthrough",
-      "audioFile": "audio/ch07.wav",
-      "globalStartFrame": 5681,
-      "durationFrames": 1527,
-      "startSec": 284.05,
-      "durationSec": 76.35,
-      "cues": [
+      "id": "act07",
+      "number": 7,
+      "title": "Method 5: Thompson NFA Automaton",
+      "desc": "Why real regex engines (RE2, Rust) compile patterns into parallel state machines.",
+      "audioFile": "audio/act07.wav",
+      "startFrame": 9453,
+      "durationFrames": 1727,
+      "startSec": 315.1,
+      "durationSec": 57.567,
+      "beats": [
         {
-          "beat": "state_base",
-          "caption": "Method 3 (2D DP): dp[i][j] = s[0..i) matches p[0..j). Base: dp[0][0] = TRUE, Col 0 (i \u2265 1) = FALSE.",
-          "startSec": 0.25,
-          "endSec": 21.625,
-          "startFrame": 5,
-          "endFrame": 432
+          "index": 0,
+          "caption": "Why Thompson NFA? Compiles k \u2264 n atoms into states \u2014 rejects dead strings the instant curr = \u2205!",
+          "localStartSec": 0.25,
+          "localEndSec": 16.975,
+          "localStartFrame": 8,
+          "localEndFrame": 509
         },
         {
-          "beat": "row0_arcs",
-          "caption": "Row 0 Cascade: When p[j-1] == '*', dp[0][j] = dp[0][j-2] propagates TRUE across c* (j=2) and a* (j=4).",
-          "startSec": 21.785,
-          "endSec": 36.46,
-          "startFrame": 436,
-          "endFrame": 729
+          "index": 1,
+          "caption": "Parallel Wave: Initial \u03b5-closure activates {q0, q1, q2} simultaneously without branching recursion.",
+          "localStartSec": 17.275,
+          "localEndSec": 32.3,
+          "localStartFrame": 518,
+          "localEndFrame": 969
         },
         {
-          "beat": "or_gate",
-          "caption": "Kleene OR-Gate at dp[1][4] & dp[2][4]: dp[i][j-2] (0\u00d7 skip) \u2228 (match \u2227 dp[i-1][j]) (1+\u00d7 eat) \u21d2 TRUE.",
-          "startSec": 36.62,
-          "endSec": 60.57,
-          "startFrame": 732,
-          "endFrame": 1211
-        },
-        {
-          "beat": "backtrack",
-          "caption": "Diagonal match dp[3][5] = dp[2][4] = TRUE \u00b7 Backtrack path proves c*\u2192\u03b5, a*\u2192\"aa\", b\u2192\"b\" in \u0398(m\u00b7n).",
-          "startSec": 60.73,
-          "endSec": 75.855,
-          "startFrame": 1215,
-          "endFrame": 1517
+          "index": 2,
+          "caption": "Exact Duality: q \u2208 curr_i \u21d4 dp[i][endCol(q)] = TRUE \u00b7 Early exit powers RE2 & Rust regex!",
+          "localStartSec": 32.6,
+          "localEndSec": 57.0,
+          "localStartFrame": 978,
+          "localEndFrame": 1710
         }
       ]
     },
     {
-      "num": "08",
-      "id": "dp_1d",
-      "eyebrow": "Method 4 of 5 \u00b7 Optimal Space",
-      "title": "1D Space-Optimized Rolling DP (\u0398(n) Space)",
-      "audioFile": "audio/ch08.wav",
-      "globalStartFrame": 7208,
-      "durationFrames": 1217,
-      "startSec": 360.4,
-      "durationSec": 60.85,
-      "cues": [
+      "id": "act08",
+      "number": 8,
+      "title": "All 5 Methods Compared",
+      "desc": "Every algorithmic leap's exact speedup, memory footprint, and when to pick each.",
+      "audioFile": "audio/act08.wav",
+      "startFrame": 11180,
+      "durationFrames": 1496,
+      "startSec": 372.667,
+      "durationSec": 49.867,
+      "beats": [
         {
-          "beat": "collapse",
-          "caption": "Method 4 (1D Rolling DP): Collapse boolean[m+1][n+1] into a single boolean[n+1] row (\u0398(n) space).",
-          "startSec": 0.25,
-          "endSec": 17.8,
-          "startFrame": 5,
-          "endFrame": 356
+          "index": 0,
+          "caption": "Evolution on Backtrack Bomb: Naive (824 calls) \u2192 Memo DFS (61 calls, \u221292.6% work!).",
+          "localStartSec": 0.25,
+          "localEndSec": 14.925,
+          "localStartFrame": 8,
+          "localEndFrame": 448
         },
         {
-          "beat": "registers",
-          "caption": "Two CPU Registers: temp saves old dp[i-1][j] before overwrite; prevDiag shifts dp[i-1][j-1] to j+1.",
-          "startSec": 17.96,
-          "endSec": 40.16,
-          "startFrame": 359,
-          "endFrame": 803
+          "index": 1,
+          "caption": "2D DP (81 ops) \u2192 1D Rolling (21 B L1 cache) \u2192 Thompson NFA (50 ops + early exit).",
+          "localStartSec": 15.225,
+          "localEndSec": 34.1,
+          "localStartFrame": 457,
+          "localEndFrame": 1023
         },
         {
-          "beat": "stale_clear",
-          "caption": "1D Safety Trap: Always overwrite mismatches with FALSE (clearing stale T\u2192F). Peak \u2264 21 bytes (1 L1 cache line)!",
-          "startSec": 40.32,
-          "endSec": 60.395,
-          "startFrame": 806,
-          "endFrame": 1208
-        }
-      ]
-    },
-    {
-      "num": "09",
-      "id": "thompson_nfa",
-      "eyebrow": "Method 5 of 5 \u00b7 Automata Theory",
-      "title": "Thompson NFA Parallel State Machine",
-      "audioFile": "audio/ch09.wav",
-      "globalStartFrame": 8425,
-      "durationFrames": 1226,
-      "startSec": 421.25,
-      "durationSec": 61.3,
-      "cues": [
-        {
-          "beat": "compile",
-          "caption": "Method 5 (Thompson NFA): Compile p = \"c*a*b\" into k+1 = 4 states (star = self-loop + dashed \u03b5 bypass).",
-          "startSec": 0.25,
-          "endSec": 19.8,
-          "startFrame": 5,
-          "endFrame": 396
-        },
-        {
-          "beat": "eps_init",
-          "caption": "Initial \u03b5-Closure activates {q0, q1, q2} in parallel \u2014 exact bijection: q \u2208 curr_i \u21d4 dp[i][endCol(q)] = TRUE.",
-          "startSec": 19.96,
-          "endSec": 36.56,
-          "startFrame": 399,
-          "endFrame": 731
-        },
-        {
-          "beat": "simulate",
-          "caption": "Parallel Stream: 'a' \u2192 {q1,q2} \u00b7 'a' \u2192 {q1,q2} \u00b7 'b' \u2192 {q3} ACCEPT! Exits early whenever active set hits \u2205.",
-          "startSec": 36.72,
-          "endSec": 60.845,
-          "startFrame": 734,
-          "endFrame": 1217
-        }
-      ]
-    },
-    {
-      "num": "10",
-      "id": "all_methods_summary",
-      "eyebrow": "Complete Engineering Comparison",
-      "title": "All 5 Methods Compared \u2014 Complexity & Tradeoffs",
-      "audioFile": "audio/ch10.wav",
-      "globalStartFrame": 9651,
-      "durationFrames": 946,
-      "startSec": 482.55,
-      "durationSec": 47.3,
-      "cues": [
-        {
-          "beat": "table",
-          "caption": "Head-to-Head on Backtrack Bomb: Naive 824 calls vs 2D/1D DP 81 ops vs Memo 61 calls vs NFA 50 ops.",
-          "startSec": 0.25,
-          "endSec": 26.8,
-          "startFrame": 5,
-          "endFrame": 536
-        },
-        {
-          "beat": "takeaway",
-          "caption": "Pick 1D Rolling DP for optimal \u0398(n) L1 speed, byte[][] Memo for sparse graphs, or Thompson NFA for early-exit streaming.",
-          "startSec": 26.96,
-          "endSec": 46.835,
-          "startFrame": 539,
-          "endFrame": 937
+          "index": 2,
+          "caption": "Rule of Thumb: 1D Rolling DP (interviews/L1) \u00b7 byte[][] Memo (sparse) \u00b7 Thompson NFA (streaming).",
+          "localStartSec": 34.4,
+          "localEndSec": 49.3,
+          "localStartFrame": 1032,
+          "localEndFrame": 1479
         }
       ]
     }

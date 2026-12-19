@@ -1,400 +1,463 @@
 """
-Generate 10-chapter beat-synced Kokoro-82M narration + exact Remotion frame timeline
-plus WebVTT (.vtt), SubRip (.srt), and chapters.json for LC 10 Regular Expression Matching.
+Kokoro-82M TTS + Beat-Synced 30fps Timeline & Subtitles (VTT + SRT)
+for the Fluid Motion Cinema Remotion Explainer — Regular Expression Matching (LC 10).
+
+8 Continuously Morphing Acts covering:
+  1. The Problem & Simple Cases (Full-String Anchoring, Basic Star, Dot Wildcard)
+  2. Atomic x* Quantifiers & Why Greedy Fails (Yield-Back, Row-0 Cascade, Backtrack Bomb)
+  3. Method 1 — Naive Recursion Tree (First Clean Idea & Why It Explodes to O(2^(m+n)))
+  4. Method 2 — Top-Down byte[][] Memo DFS (Why Caching Crushes 824 -> 61 Calls)
+  5. Method 3 — Bottom-Up 2D DP (Removing Recursion Stack & Exact Prefix Arrows)
+  6. Method 4 — 1D Rolling DP (Why Folding to O(n) Fits a Single L1 Cache Line)
+  7. Method 5 — Thompson NFA Automaton (Why Production Engines Stream & Early-Exit)
+  8. All 5 Methods Compared (Every Leap's Exact Gain & Engineering Choice Guide)
+
+Run with Python 3.11 (where kokoro & soundfile are installed):
+    C:\\Users\\Divid\\AppData\\Local\\Programs\\Python\\Python311\\python.exe video/generate_tts.py
 """
+
+from __future__ import annotations
+
 import json
+import os
+import warnings
 from pathlib import Path
+
 import numpy as np
 import soundfile as sf
-from kokoro import KPipeline
 
-VIDEO_DIR = Path(__file__).resolve().parent
-REMOTION_DIR = VIDEO_DIR / "remotion"
-AUDIO_DIR = REMOTION_DIR / "public" / "audio"
-SRC_DIR = REMOTION_DIR / "src"
-AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-SRC_DIR.mkdir(parents=True, exist_ok=True)
+warnings.filterwarnings("ignore")
 
+ROOT = Path(__file__).resolve().parent
+REMOTION_DIR = ROOT / "remotion"
+AUDIO_OUT_DIR = REMOTION_DIR / "public" / "audio"
+TIMELINE_JSON = REMOTION_DIR / "src" / "timeline.json"
+CHAPTERS_JSON = ROOT / "chapters.json"
+SUBTITLES_VTT = ROOT / "subtitles.vtt"
+SUBTITLES_SRT = ROOT / "subtitles.srt"
+
+SR = 24_000
+FPS = 30
 VOICE = "am_michael"
-SPEED = 1.18
-SAMPLE_RATE = 24000
-FPS = 20
-LEAD_SEC = 0.25
-GAP_SEC = 0.16
-TAIL_SEC = 0.45
+SPEED = 1.15
 
-CHAPTERS = [
+LEAD_SILENCE_S = 0.25
+BEAT_GAP_S = 0.30
+END_TAIL_S = 0.55
+
+ACTS = [
     {
-        "num": "01",
-        "id": "simple_cases",
-        "eyebrow": "Problem Rules & Simple Examples",
-        "title": "Regular Expression Matching (LC 10)",
-        "cues": [
+        "id": "act01",
+        "title": "The Problem & Simple Cases",
+        "desc": "Full-string anchoring, dot wildcards, and basic Kleene star expansion.",
+        "beats": [
             {
-                "beat": "intro",
-                "spoken": "Welcome to LeetCode ten, Regular Expression Matching. Given string s and pattern p, we must match the entire string using dot for any single character and star for zero or more of the preceding element.",
-                "caption": "LC 10: Match the ENTIRE string s with pattern p using '.' (any 1 char) and '*' (0+ of preceding element)."
+                "spoken": (
+                    "Regular Expression Matching asks one deceptive question: given a text string s and a pattern p "
+                    "containing dots and Kleene stars, can p generate the entire string s from start to finish?"
+                ),
+                "caption": "Goal: Does pattern p generate the ENTIRE string s from start to finish?",
             },
             {
-                "beat": "ex1",
-                "spoken": "Let's start with three simple examples. First, string a a against pattern a returns false, because a single a covers only half the string, and partial substring matches do not count.",
-                "caption": 'Example 1: s = "aa", p = "a" → FALSE (full-string anchoring rejects partial matches).'
+                "spoken": (
+                    "Start with the simplest traps. Pattern a does not match a a, because regular expression matching "
+                    "is anchored to the whole string — partial matches fail immediately."
+                ),
+                "caption": "Full-string anchoring: \"aa\" vs \"a\" → FALSE (leftover 'a' cannot be ignored).",
             },
             {
-                "beat": "ex2",
-                "spoken": "Second, string a a against pattern a star returns true. The star repeats the preceding character a twice to match both characters exactly.",
-                "caption": 'Example 2: s = "aa", p = "a*" → TRUE (a* repeats "a" 2× to cover "aa").'
+                "spoken": (
+                    "Add a Kleene star: a star means zero, one, two, or more copies of a, so expanding it twice "
+                    "covers a a cleanly. And dot star repeats any single character independently — matching a, then b."
+                ),
+                "caption": "\"aa\" vs \"a*\" → TRUE (2 copies)  ·  \"ab\" vs \".*\" → TRUE (independent dots).",
             },
-            {
-                "beat": "ex3",
-                "spoken": "Third, string a b against dot star returns true. Dot star means zero or more of any character, so it expands into two dots matching both a and b.",
-                "caption": 'Example 3: s = "ab", p = ".*" → TRUE (".*" expands to ".." matching any 2 characters).'
-            }
-        ]
+        ],
     },
     {
-        "num": "02",
-        "id": "atomic_tokens",
-        "eyebrow": "Fundamental Mental Model",
-        "title": "Atomic x* Quantifiers & Concrete Alignment",
-        "cues": [
+        "id": "act02",
+        "title": "Atomic x* & Why Greedy Fails",
+        "desc": "Fusing x* into indivisible atoms, greedy yield-back, empty Row 0, and backtrack traps.",
+        "beats": [
             {
-                "beat": "never_alone",
-                "spoken": "The most important mental shift in this problem is that star never stands alone. It fuses tightly to the character before it, turning pattern c star a star b into three atomic units: c star, a star, and literal b.",
-                "caption": 'Star never stands alone: p = "c*a*b" fuses into 3 atomic tokens: [c*], [a*], and [b].'
+                "spoken": (
+                    "Here is the single insight that unlocks every solution: a star never stands alone. "
+                    "It fuses permanently with the character before it into one indivisible atom — so c star a star b "
+                    "is really just three tokens."
+                ),
+                "caption": "Key Insight: A star fuses with its preceding char — \"c*a*b\" is 3 atomic tokens.",
             },
             {
-                "beat": "zero_copy",
-                "spoken": "Now match input a a b against those three tokens. Because c does not appear in our string, atomic token c star simply chooses zero copies and vanishes into the empty string epsilon.",
-                "caption": 'Zero-copy skip: [c*] chooses 0× → ε, vanishing cleanly without consuming s.'
+                "spoken": (
+                    "So why not just use a simple greedy loop? Watch what happens on a a a against a star a. "
+                    "If a star greedily eats all three a's, the final literal a hits a wall. To match, a star must yield one a back."
+                ),
+                "caption": "Why Greedy Fails: \"aaa\" vs \"a*a\" — a* must yield one 'a' back for the trailing 'a'.",
             },
             {
-                "beat": "repeat_copy",
-                "spoken": "Next, a star repeats twice to consume both a's, and literal b consumes the final b. Every character of s is covered, producing a verified full-string match.",
-                "caption": 'Full alignment: c* → ε (0×) · a* → "aa" (2×) · b → "b" (1×) ⇒ TRUE.'
-            }
-        ]
+                "spoken": (
+                    "Now add empty-string cascades like b against a star c star b, where both leading stars collapse to zero copies, "
+                    "plus mississippi and repeated stars like a star a star a star c — you cannot decide locally how many copies to take. "
+                    "We need to explore both choices systematically."
+                ),
+                "caption": "Empty cascades (\"b\" vs \"a*c*b\") & repeated stars prove local greedy decisions fail.",
+            },
+        ],
     },
     {
-        "num": "03",
-        "id": "edge_cases_1",
-        "eyebrow": "Edge Cases · Part 1",
-        "title": "Greedy Yield-Back, Row-0 Cascade & Trailing Stars",
-        "cues": [
+        "id": "act03",
+        "title": "Method 1: Naive Recursion Tree",
+        "desc": "Our first exact algorithm — and why overlapping subtrees explode to O(2^(m+n)).",
+        "beats": [
             {
-                "beat": "greedy_trap",
-                "spoken": "Simple examples look easy, so let's examine the edge cases that break naive solutions. First is the greedy trap: input triple a against pattern a star followed by literal a. If a star greedily swallows all three a's, the trailing literal a hits an empty string and falsely fails.",
-                "caption": 'Edge Case 1 (Greedy Trap): s = "aaa", p = "a*a" — greedy a* eats all 3 chars and starves trailing "a"!'
+                "spoken": (
+                    "Our first exact algorithm is clean top-down recursion: let d f s of i and j test whether suffix s from i "
+                    "matches suffix p from j. Whenever the next character p of j plus one is a star, we branch in two directions."
+                ),
+                "caption": "Method 1 (Naive Recursion): When p[j + 1] = '*', branch into 0× skip (j + 2) or 1+× eat (i + 1).",
             },
             {
-                "beat": "yield_back",
-                "spoken": "To succeed, a star must stop at two copies and yield the third a to the literal token. Since we cannot predict the future greedily, we must track zero-skip and consume branches simultaneously.",
-                "caption": 'Yield-Back Fix: a* consumes 2× ("aa") and yields final "a" to literal a ⇒ TRUE.'
+                "spoken": (
+                    "Left skips the star atom completely by jumping j plus two. Right consumes one matching character by advancing i plus one "
+                    "while staying on the star. That handles every greedy yield-back and empty cascade with mathematical perfection."
+                ),
+                "caption": "Both choices explore every split — solving greedy yield-back & empty traps exactly.",
             },
             {
-                "beat": "row0_cascade",
-                "spoken": "Second is the empty-prefix star cascade: input b against a star c star b. Before matching b, both a star and c star must vanish in sequence to match the empty string epsilon.",
-                "caption": 'Edge Case 2 (Row-0 Cascade): s = "b", p = "a*c*b" — chained leading stars match ε via j − 2.'
+                "spoken": (
+                    "So why stop here? Watch what happens as the tree grows on repeated stars. "
+                    "Different branches land on the exact same state — one two, one four, two two — over and over again. "
+                    "Even though only ninety unique i j pairs exist, naive recursion explodes to eight hundred twenty four calls!"
+                ),
+                "caption": "The Bottleneck: Only 90 unique (i, j) pairs exist, yet naive DFS explodes to 824 calls → O(2^(m+n)).",
             },
-            {
-                "beat": "trailing_star",
-                "spoken": "Third is trailing star cleanup: input a against a b star. Even after string s has completely ended, trailing b star still skips cleanly with zero copies to return true.",
-                "caption": 'Edge Case 3 (Trailing Star): s = "a", p = "ab*" — b* skips with 0× even after s is exhausted ⇒ TRUE.'
-            }
-        ]
+        ],
     },
     {
-        "num": "04",
-        "id": "edge_cases_2",
-        "eyebrow": "Edge Cases · Part 2",
-        "title": "Anchoring Traps, Mississippi & Backtrack Bomb",
-        "cues": [
+        "id": "act04",
+        "title": "Method 2: Top-Down byte[][] Memo",
+        "desc": "Does caching improve it? Collapsing 824 calls into 61 with zero-boxing byte[][].",
+        "beats": [
             {
-                "beat": "suffix_trap",
-                "spoken": "Now watch two classic false traps. For a b against dot star c, dot star absorbs a b, yet the required literal c at the end kills every path. Similarly, single a against dot star dot dot a star fails because two literal dots force a minimum string length of two.",
-                "caption": 'Edge Cases 4 & 5: "ab" vs ".*c" → FALSE (anchoring trap) · "a" vs ".*..a*" → FALSE (min length ≥ 2).'
+                "spoken": (
+                    "Why recompute the exact same suffix twice? Keep the same recursion tree, but attach a tiny primitive byte cache "
+                    "memo of i and j: zero means unseen, plus one means true, minus one means false."
+                ),
+                "caption": "Why Memoize? Store each solved (i, j) once in byte[][] memo (0 = unseen, +1 = T, -1 = F).",
             },
             {
-                "beat": "mississippi",
-                "spoken": "Next is the famous LeetCode test case mississippi. Pattern m i s star i s star p star dot fails because an i is missing before p star. Inserting that single i restores a complete match.",
-                "caption": 'Edge Case 6 (Mississippi): "mis*is*p*." → FALSE (missing "i"), while "mis*is*ip*." → TRUE.'
+                "spoken": (
+                    "Watch the transformation the instant recursion reaches state one two a second time. "
+                    "Instead of re-exploring, it pulls the answer from memo in constant time — and the entire duplicate subtree collapses to nothing!"
+                ),
+                "caption": "O(1) Cache Hit: Reusing memo[1][2] prunes the entire duplicate subtree instantly.",
             },
             {
-                "beat": "backtrack_bomb",
-                "spoken": "Finally, the catastrophic backtrack bomb: seven a's and a b against four chained a stars ending in c. Plain backtracking tries every way to partition seven a's across four stars before discovering c can never match, exploding to eight hundred twenty four wasted recursive calls.",
-                "caption": 'Edge Case 7 (Backtrack Bomb): "aaaaaaab" vs "a*a*a*a*c" explodes naive recursion to 824+ calls (Ω(2^min(m,n))).'
-            }
-        ]
+                "spoken": (
+                    "Does this actually improve performance? Dramatically. Time drops from exponential to O of m times n: "
+                    "eight hundred twenty four calls shrink to sixty one — a ninety two percent reduction! "
+                    "Even better, forward lookahead skips star columns completely, leaving sixty percent of cells untouched. "
+                    "And primitive byte arrays avoid Java object boxing."
+                ),
+                "caption": "Massive Improvement: O(2^(m+n)) → O(m·n) · 824 → 61 calls (−92.6%) · 60% of table skipped!",
+            },
+        ],
     },
     {
-        "num": "05",
-        "id": "naive_recursion",
-        "eyebrow": "Method 1 of 5 · Baseline",
-        "title": "Naive Recursion & Overlapping Subproblems",
-        "cues": [
+        "id": "act05",
+        "title": "Method 3: Bottom-Up 2D DP",
+        "desc": "Eliminating recursion overhead with a clean iterative prefix matrix and exact arrows.",
+        "beats": [
             {
-                "beat": "recurrence",
-                "spoken": "Let's walk through all five solution methods, starting with Method One: naive top-down recursion. Function match of i and j tests whether suffix s from i matches suffix p from j. When p of j plus one is a star, we branch into zero copies at j plus two, or one-plus copies at i plus one if the first characters match.",
-                "caption": "Method 1 (Naive Recursion): Look ahead at p[j+1] == '*' and branch into match(i, j+2) ∨ (first ∧ match(i+1, j))."
+                "spoken": (
+                    "Memoization fixed our asymptotic time, so why write Bottom-Up 2D Dynamic Programming? "
+                    "Because eliminating recursion removes call-stack frames, makes memory access strictly sequential, "
+                    "and lets us see every prefix match in one clean table: d p of i and j."
+                ),
+                "caption": "Why Bottom-Up 2D DP? Removes recursion stack overhead & builds prefixes in sequential memory order.",
             },
             {
-                "beat": "explosion",
-                "spoken": "Look at what happens on the recursion tree: taking one copy then skipping reaches the exact same suffix one comma two as skipping first then consuming. These duplicate subproblems multiply along every level, causing exponential O of two to the m plus n runtime.",
-                "caption": "Overlapping subproblems (1,2), (1,4), (2,2) get re-solved exponentially many times → O(2^(m+n)) TLE!"
-            }
-        ]
+                "spoken": (
+                    "Start at the anchor d p of zero zero equals true — empty matches empty. "
+                    "Across Row zero, every star at p of j minus one copies directly from two columns left, "
+                    "propagating true across c star and a star so both can vanish for zero copies."
+                ),
+                "caption": "Row 0 Cascade: dp[0][0] = TRUE, then dp[0][j] = dp[0][j - 2] hops across c* and a*.",
+            },
+            {
+                "spoken": (
+                    "Now sweep row by row. For a literal or dot, look diagonally up-left to d p of i minus one, j minus one. "
+                    "For a star, build an OR-gate: either skip two columns left, or match the current character and look straight up to d p of i minus one, j."
+                ),
+                "caption": "Star OR-Gate: dp[i][j] = dp[i][j - 2] (0× skip)  ∨  (match ∧ dp[i - 1][j]) (1+× eat).",
+            },
+            {
+                "spoken": (
+                    "When the sweep reaches the bottom-right corner d p of three five, we get true — and following the solid arrows backward "
+                    "reconstructs the exact winning derivation from end to start. "
+                    "Now pause and stare at those arrows: when computing Row three, did we ever touch Row zero or Row one?"
+                ),
+                "caption": "Notice the arrows: Row i ONLY reads Row i - 1 and Row i — earlier rows are never needed again!",
+            },
+        ],
     },
     {
-        "num": "06",
-        "id": "top_down_memo",
-        "eyebrow": "Method 2 of 5 · Top-Down DP",
-        "title": "Top-Down Memoized DFS with byte[][] Cache",
-        "cues": [
+        "id": "act06",
+        "title": "Method 4: 1D Space-Optimized DP",
+        "desc": "Why folding the 2D table into a single L1-cache row improves space to O(n).",
+        "beats": [
             {
-                "beat": "cache_grid",
-                "spoken": "Method Two fixes exponential blowup in two lines: Top-Down Memoized DFS. We store every solved suffix pair i comma j inside a primitive byte matrix — zero for unvisited, plus one for true, and minus one for false, avoiding Java Boolean object boxing.",
-                "caption": "Method 2 (Top-Down Memo): Primitive byte[m+1][n+1] memo (0 = unseen, +1 = TRUE, -1 = FALSE) avoids boxing."
+                "spoken": (
+                    "No! Every transition only looks at the previous row and the current row. "
+                    "So we can fold the entire 2D matrix away into a single one-dimensional boolean array d p of size n plus one, "
+                    "dropping auxiliary space from O of m times n down to optimal O of n."
+                ),
+                "caption": "Why Fold to 1D? Drop O(m·n) space → optimal Θ(n) — ≤ 21 bytes fits in ONE L1 CPU cache line!",
             },
             {
-                "beat": "cache_hit",
-                "spoken": "Whenever a second branch reaches a suffix already in memo, we return the cached boolean in O of one time, pruning an entire duplicate subtree instantly. Better yet, logical OR short-circuits as soon as the zero-skip branch succeeds.",
-                "caption": "O(1) CACHE HIT prunes duplicate subtrees instantly; short-circuit || skips unnecessary 1+× calls."
+                "spoken": (
+                    "Here is the trick to updating in place without losing the diagonal. "
+                    "Before overwriting d p of j, snapshot its old value into temp. "
+                    "Meanwhile, prevDiag holds the diagonal from column j minus one. After computing the new cell, shift prevDiag to temp and glide right."
+                ),
+                "caption": "In-Place Protocol: snapshot temp ← dp[j], compute dp[j] using prevDiag, then prevDiag ← temp.",
             },
             {
-                "beat": "lazy_win",
-                "spoken": "Because top-down only evaluates reachable suffix pairs, on the Backtrack Bomb it drops eight hundred twenty four naive calls down to sixty one calls, skipping sixty percent of the matrix completely in O of m times n worst-case time.",
-                "caption": "Lazy Reachability Win: 824 naive calls → 61 memo calls (36/90 cells visited, 60% skipped) in O(m·n) time."
-            }
-        ]
+                "spoken": (
+                    "Watch out for the classic 1D bug! On a mismatch, d p of three still holds a stale true from the previous row. "
+                    "You must explicitly overwrite it with false. With just twenty one bytes and two CPU registers, "
+                    "1D Rolling DP gives us the fastest, cleanest cache-friendly solution for interviews."
+                ),
+                "caption": "Critical 1D Guard: Explicitly clear stale TRUE → FALSE on mismatch. Optimal Θ(n) space & L1 speed!",
+            },
+        ],
     },
     {
-        "num": "07",
-        "id": "dp_2d",
-        "eyebrow": "Method 3 of 5 · Bottom-Up Table",
-        "title": "Bottom-Up 2D Dynamic Programming Walkthrough",
-        "cues": [
+        "id": "act07",
+        "title": "Method 5: Thompson NFA Automaton",
+        "desc": "Why real regex engines (RE2, Rust) compile patterns into parallel state machines.",
+        "beats": [
             {
-                "beat": "state_base",
-                "spoken": "Method Three eliminates recursion stack overhead using Bottom-Up 2D Dynamic Programming. Cell d p of i and j asks whether prefix s of length i matches pattern prefix j. We seed d p of zero zero as true, while column zero stays false automatically via Java's zero-initialized boolean array.",
-                "caption": "Method 3 (2D DP): dp[i][j] = s[0..i) matches p[0..j). Base: dp[0][0] = TRUE, Col 0 (i ≥ 1) = FALSE."
+                "spoken": (
+                    "One final question: if a million-character string fails on character two, 1D DP still runs to the end of its nested loops. "
+                    "Can we do better? Yes — compile the pattern tokens directly into Ken Thompson's Nondeterministic Finite Automaton!"
+                ),
+                "caption": "Why Thompson NFA? Compiles k ≤ n atoms into states — rejects dead strings the instant curr = ∅!",
             },
             {
-                "beat": "row0_arcs",
-                "spoken": "Next we initialize row zero for the empty string. At every star column, taking zero copies lets us copy two columns left, propagating true from column zero to column two for c star, and to column four for a star.",
-                "caption": "Row 0 Cascade: When p[j-1] == '*', dp[0][j] = dp[0][j-2] propagates TRUE across c* (j=2) and a* (j=4)."
+                "spoken": (
+                    "Each star token creates a self-loop for one-or-more copies plus a dashed epsilon-skip arrow to bypass it completely. "
+                    "Before reading any input, an epsilon-closure wave lights up states q zero, q one, and q two in parallel."
+                ),
+                "caption": "Parallel Wave: Initial ε-closure activates {q0, q1, q2} simultaneously without branching recursion.",
             },
             {
-                "beat": "or_gate",
-                "spoken": "Inside the grid, watch star cell d p of one four, matching a against c star a star. Branch A drops a star by reading two columns left at d p of one two — false. Branch B confirms a matches a, then reads one row up at d p of zero four — true. Their OR-gate sets d p of one four to true, and the same vertical eat carries down to d p of two four.",
-                "caption": "Kleene OR-Gate at dp[1][4] & dp[2][4]: dp[i][j-2] (0× skip) ∨ (match ∧ dp[i-1][j]) (1+× eat) ⇒ TRUE."
+                "spoken": (
+                    "As characters a, a, and b arrive, active states advance in lockstep — landing squarely on Accept state q three! "
+                    "And look at the mathematical duality: a state q is active after i characters if and only if d p of i and endCol of q is true. "
+                    "If the active set ever empties mid-string, Thompson NFA exits immediately — powering Google RE2 and Rust regex."
+                ),
+                "caption": "Exact Duality: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE · Early exit powers RE2 & Rust regex!",
             },
-            {
-                "beat": "backtrack",
-                "spoken": "Finally at d p of three five, literal b matches b, inheriting diagonal d p of two four which is true. Backtracking from bottom-right to top-left traces the exact winning derivation in Theta of m times n time and space.",
-                "caption": 'Diagonal match dp[3][5] = dp[2][4] = TRUE · Backtrack path proves c*→ε, a*→"aa", b→"b" in Θ(m·n).'
-            }
-        ]
+        ],
     },
     {
-        "num": "08",
-        "id": "dp_1d",
-        "eyebrow": "Method 4 of 5 · Optimal Space",
-        "title": "1D Space-Optimized Rolling DP (Θ(n) Space)",
-        "cues": [
+        "id": "act08",
+        "title": "All 5 Methods Compared",
+        "desc": "Every algorithmic leap's exact speedup, memory footprint, and when to pick each.",
+        "beats": [
             {
-                "beat": "collapse",
-                "spoken": "Method Four achieves optimal memory: 1D Space-Optimized Rolling DP. Notice row i only ever reads row i minus one and two columns left in row i itself, so we collapse the entire 2D matrix into a single boolean array of length n plus one.",
-                "caption": "Method 4 (1D Rolling DP): Collapse boolean[m+1][n+1] into a single boolean[n+1] row (Θ(n) space)."
+                "spoken": (
+                    "Look at the complete evolution on our Backtrack Bomb test case. "
+                    "Naive recursion explodes to eight hundred twenty four calls. "
+                    "Adding byte memoization cuts that by ninety two percent to sixty one calls, skipping unreachable states."
+                ),
+                "caption": "Evolution on Backtrack Bomb: Naive (824 calls) → Memo DFS (61 calls, −92.6% work!).",
             },
             {
-                "beat": "registers",
-                "spoken": "Sweeping left to right creates two live zones inside one array: slots to the left already hold row i for zero-skip lookups at j minus two, while slots on the right still hold row i minus one. Two scalar CPU registers bridge the overwrite: temp saves old d p of j before writing, and prev diag carries the diagonal forward.",
-                "caption": "Two CPU Registers: temp saves old dp[i-1][j] before overwrite; prevDiag shifts dp[i-1][j-1] to j+1."
+                "spoken": (
+                    "Bottom-Up 2D DP removes recursion overhead into eighty one clean sequential operations. "
+                    "Folding to 1D Rolling DP shrinks memory to twenty one bytes inside a single L1 cache line. "
+                    "And Thompson NFA finishes in just fifty operations with instant early rejection!"
+                ),
+                "caption": "2D DP (81 ops) → 1D Rolling (21 B L1 cache) → Thompson NFA (50 ops + early exit).",
             },
             {
-                "beat": "stale_clear",
-                "spoken": "Watch this crucial 1D safety rule at column three: d p of three still held a stale true from row one. Unlike 2D DP, 1D DP must explicitly write false on mismatches so stale trues never leak. Peak memory shrinks to twenty-one bytes, fitting inside a single L1 cache line.",
-                "caption": "1D Safety Trap: Always overwrite mismatches with FALSE (clearing stale T→F). Peak ≤ 21 bytes (1 L1 cache line)!"
-            }
-        ]
+                "spoken": (
+                    "So which should you choose? Pick 1D Rolling DP for interviews and minimal memory, "
+                    "byte Memo DFS for sparse patterns and intuitive top-down code, "
+                    "or Thompson NFA whenever you are building a real streaming regex engine."
+                ),
+                "caption": "Rule of Thumb: 1D Rolling DP (interviews/L1) · byte[][] Memo (sparse) · Thompson NFA (streaming).",
+            },
+        ],
     },
-    {
-        "num": "09",
-        "id": "thompson_nfa",
-        "eyebrow": "Method 5 of 5 · Automata Theory",
-        "title": "Thompson NFA Parallel State Machine",
-        "cues": [
-            {
-                "beat": "compile",
-                "spoken": "Method Five reveals the deep computer science duality behind regex engines: Thompson's Non-Deterministic Finite Automaton. Compiling c star a star b yields four states where every star gets an overhead self-loop for repeating and a dashed epsilon edge for free zero-copy skips.",
-                "caption": 'Method 5 (Thompson NFA): Compile p = "c*a*b" into k+1 = 4 states (star = self-loop + dashed ε bypass).'
-            },
-            {
-                "beat": "eps_init",
-                "spoken": "Starting at q zero, a single left-to-right epsilon closure activates q zero, q one, and q two simultaneously. Mathematically, active state q after i characters is true if and only if d p of i and the token's end column is true!",
-                "caption": "Initial ε-Closure activates {q0, q1, q2} in parallel — exact bijection: q ∈ curr_i ⇔ dp[i][endCol(q)] = TRUE."
-            },
-            {
-                "beat": "simulate",
-                "spoken": "Streaming our input character by character: the first a fires q one's self-loop and epsilon closure keeps q one and q two active. The second a repeats the loop, and final b advances q two directly into accepting state q three. If the active set ever goes empty, the NFA exits immediately — zero backtracking, guaranteed O of m times k time.",
-                "caption": "Parallel Stream: 'a' → {q1,q2} · 'a' → {q1,q2} · 'b' → {q3} ACCEPT! Exits early whenever active set hits ∅."
-            }
-        ]
-    },
-    {
-        "num": "10",
-        "id": "all_methods_summary",
-        "eyebrow": "Complete Engineering Comparison",
-        "title": "All 5 Methods Compared — Complexity & Tradeoffs",
-        "cues": [
-            {
-                "beat": "table",
-                "spoken": "Let's compare all five methods side by side on time, space, and real operation counts on the Backtrack Bomb. Naive recursion blows up exponentially to eight hundred twenty four calls. Bottom-up 2D and 1D DP run in deterministic Theta of m times n, Top-Down Memo visits only sixty one sparse calls, and Thompson NFA finishes in just fifty operations with early exit.",
-                "caption": "Head-to-Head on Backtrack Bomb: Naive 824 calls vs 2D/1D DP 81 ops vs Memo 61 calls vs NFA 50 ops."
-            },
-            {
-                "beat": "takeaway",
-                "spoken": "Which should you choose? Use 1D Rolling DP for unbeatable L1-cache speed and Theta of n space, Top-Down byte Memo when patterns are sparse, and Thompson NFA for real-world streaming engines like RE2 and Rust regex. Explore all twelve edge cases interactively in the studio!",
-                "caption": "Pick 1D Rolling DP for optimal Θ(n) L1 speed, byte[][] Memo for sparse graphs, or Thompson NFA for early-exit streaming."
-            }
-        ]
-    }
 ]
 
 
-def fmt_vtt(sec: float) -> str:
-    h = int(sec // 3600)
-    m = int((sec % 3600) // 60)
-    s = sec % 60
-    return f"{h:02d}:{m:02d}:{s:06.3f}"
+def fmt_ts_vtt(sec: float) -> str:
+    ms = int(round(sec * 1000))
+    h, rem = divmod(ms, 3_600_000)
+    m, rem = divmod(rem, 60_000)
+    s, ms_part = divmod(rem, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d}.{ms_part:03d}"
 
 
-def fmt_srt(sec: float) -> str:
-    return fmt_vtt(sec).replace(".", ",")
+def fmt_ts_srt(sec: float) -> str:
+    return fmt_ts_vtt(sec).replace(".", ",")
 
 
-def main():
-    print(f"Loading Kokoro-82M (voice={VOICE}, speed={SPEED})...")
-    pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+def fmt_mmss(sec: float) -> str:
+    s = int(round(sec))
+    return f"{s // 60}:{s % 60:02d}"
 
-    timeline_chapters = []
+
+def main() -> None:
+    os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+    from kokoro import KPipeline
+
+    AUDIO_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove any old ch01..ch10 or stale wav files
+    for old_wav in AUDIO_OUT_DIR.glob("*.wav"):
+        old_wav.unlink()
+
+    print(f"Loading Kokoro-82M (voice={VOICE}, speed={SPEED}, fps={FPS})...")
+    pipe = KPipeline(lang_code="a")
+
+    timeline_acts = []
     chapters_meta = []
     vtt_lines = ["WEBVTT", ""]
     srt_lines = []
-    srt_idx = 1
+    cue_idx = 1
+
     global_frame = 0
 
-    for ch in CHAPTERS:
-        num = ch["num"]
-        print(f"[{num}/10] Synthesizing {ch['id']} ({len(ch['cues'])} beats)...")
-        wav_parts = [np.zeros(int(SAMPLE_RATE * LEAD_SEC), dtype=np.float32)]
-        local_sec = LEAD_SEC
-        cue_records = []
+    for idx, act in enumerate(ACTS, start=1):
+        act_id = act["id"]
+        parts: list[np.ndarray] = [np.zeros(int(LEAD_SILENCE_S * SR), dtype=np.float32)]
+        local_sec = LEAD_SILENCE_S
+        beats_meta = []
 
-        for idx, cue in enumerate(ch["cues"]):
-            seg_chunks = []
-            for _, _, audio in pipeline(cue["spoken"], voice=VOICE, speed=SPEED, split_pattern=r"(?<=[.!?])\s+"):
-                if audio is not None and len(audio) > 0:
-                    seg_chunks.append(np.asarray(audio, dtype=np.float32))
-                    seg_chunks.append(np.zeros(int(SAMPLE_RATE * 0.10), dtype=np.float32))
-            seg = np.concatenate(seg_chunks[:-1]) if seg_chunks else np.zeros(SAMPLE_RATE, dtype=np.float32)
+        for b_i, beat in enumerate(act["beats"]):
+            chunks = []
+            for _, _, audio in pipe(beat["spoken"], voice=VOICE, speed=SPEED):
+                chunks.append(np.asarray(audio, dtype=np.float32))
+            wav = np.concatenate(chunks) if chunks else np.zeros(SR, dtype=np.float32)
 
-            # Soft peak normalization per beat for uniform broadcast presence
-            pk = float(np.max(np.abs(seg))) if len(seg) else 0.0
-            if pk > 1e-6:
-                seg = seg * (0.85 / pk)
+            peak = float(np.max(np.abs(wav)))
+            if peak > 0:
+                wav = wav * (0.92 / peak)
 
-            seg_dur = len(seg) / SAMPLE_RATE
-            start_s = local_sec
-            end_s = local_sec + seg_dur
-            start_f = int(round(start_s * FPS))
-            end_f = int(round(end_s * FPS))
+            dur_s = len(wav) / SR
+            b_start_s = local_sec
+            b_end_s = local_sec + dur_s
 
-            cue_records.append({
-                "beat": cue["beat"],
-                "caption": cue["caption"],
-                "startSec": round(start_s, 3),
-                "endSec": round(end_s, 3),
-                "startFrame": start_f,
-                "endFrame": end_f
-            })
+            parts.append(wav)
+            local_sec = b_end_s
 
-            wav_parts.append(seg)
-            local_sec = end_s
-            if idx < len(ch["cues"]) - 1:
-                wav_parts.append(np.zeros(int(SAMPLE_RATE * GAP_SEC), dtype=np.float32))
-                local_sec += GAP_SEC
+            if b_i < len(act["beats"]) - 1:
+                parts.append(np.zeros(int(BEAT_GAP_S * SR), dtype=np.float32))
+                local_sec += BEAT_GAP_S
 
-        wav_parts.append(np.zeros(int(SAMPLE_RATE * TAIL_SEC), dtype=np.float32))
-        local_sec += TAIL_SEC
+            beats_meta.append(
+                {
+                    "index": b_i,
+                    "caption": beat["caption"],
+                    "localStartSec": round(b_start_s, 3),
+                    "localEndSec": round(b_end_s, 3),
+                    "localStartFrame": int(round(b_start_s * FPS)),
+                    "localEndFrame": int(round(b_end_s * FPS)),
+                }
+            )
 
-        full_wav = np.concatenate(wav_parts)
-        dur_frames = int(np.ceil(len(full_wav) / SAMPLE_RATE * FPS))
-        # Pad audio samples cleanly to exact dur_frames boundary
-        exact_samples = int(round(dur_frames / FPS * SAMPLE_RATE))
-        if len(full_wav) < exact_samples:
-            full_wav = np.pad(full_wav, (0, exact_samples - len(full_wav)))
+        parts.append(np.zeros(int(END_TAIL_S * SR), dtype=np.float32))
+        full_wav = np.concatenate(parts)
+
+        # Pad to exact integer frame count at 30fps
+        dur_frames = int(np.ceil((len(full_wav) / SR) * FPS))
+        target_samples = int(round((dur_frames / FPS) * SR))
+        if len(full_wav) < target_samples:
+            full_wav = np.concatenate([full_wav, np.zeros(target_samples - len(full_wav), dtype=np.float32)])
         else:
-            full_wav = full_wav[:exact_samples]
+            full_wav = full_wav[:target_samples]
 
-        out_wav = AUDIO_DIR / f"ch{num}.wav"
-        sf.write(str(out_wav), full_wav, SAMPLE_RATE, subtype="PCM_16")
-        dur_sec = dur_frames / FPS
-        global_start_sec = global_frame / FPS
-        print(f"    -> {out_wav.name} ({dur_sec:.2f}s, {dur_frames} frames)")
+        wav_path = AUDIO_OUT_DIR / f"{act_id}.wav"
+        sf.write(wav_path, full_wav, SR, subtype="PCM_16")
 
-        # Emit exact subtitle cues into VTT + SRT
-        for rec in cue_records:
-            gs = global_start_sec + rec["startSec"]
-            ge = global_start_sec + rec["endSec"]
-            vtt_lines.append(f"{fmt_vtt(gs)} --> {fmt_vtt(ge)}")
-            vtt_lines.append(rec["caption"])
+        act_start_s = global_frame / FPS
+        act_dur_s = dur_frames / FPS
+
+        # Subtitle cues synced cleanly to act global start
+        for b in beats_meta:
+            g_start = act_start_s + b["localStartSec"]
+            g_end = act_start_s + b["localEndSec"]
+            vtt_lines.append(f"{fmt_ts_vtt(g_start)} --> {fmt_ts_vtt(g_end)}")
+            vtt_lines.append(b["caption"])
             vtt_lines.append("")
-            srt_lines.append(str(srt_idx))
-            srt_lines.append(f"{fmt_srt(gs)} --> {fmt_srt(ge)}")
-            srt_lines.append(rec["caption"])
+
+            srt_lines.append(str(cue_idx))
+            srt_lines.append(f"{fmt_ts_srt(g_start)} --> {fmt_ts_srt(g_end)}")
+            srt_lines.append(b["caption"])
             srt_lines.append("")
-            srt_idx += 1
+            cue_idx += 1
 
-        timeline_chapters.append({
-            "num": num,
-            "id": ch["id"],
-            "eyebrow": ch["eyebrow"],
-            "title": ch["title"],
-            "audioFile": f"audio/ch{num}.wav",
-            "globalStartFrame": global_frame,
-            "durationFrames": dur_frames,
-            "startSec": round(global_start_sec, 2),
-            "durationSec": round(dur_sec, 2),
-            "cues": cue_records
-        })
+        timeline_acts.append(
+            {
+                "id": act_id,
+                "number": idx,
+                "title": act["title"],
+                "desc": act["desc"],
+                "audioFile": f"audio/{act_id}.wav",
+                "startFrame": global_frame,
+                "durationFrames": dur_frames,
+                "startSec": round(act_start_s, 3),
+                "durationSec": round(act_dur_s, 3),
+                "beats": beats_meta,
+            }
+        )
 
-        chapters_meta.append({
-            "num": num,
-            "id": ch["id"],
-            "title": ch["title"],
-            "start": round(global_start_sec, 2),
-            "duration": round(dur_sec, 2)
-        })
+        chapters_meta.append(
+            {
+                "id": act_id,
+                "title": f"{idx}. {act['title']}",
+                "desc": act["desc"],
+                "start": round(act_start_s, 2),
+                "duration": round(act_dur_s, 2),
+                "timeLabel": fmt_mmss(act_start_s),
+            }
+        )
 
+        print(f"  [{idx}/8] {act_id}.wav -> {act_dur_s:5.2f}s ({dur_frames:4d} frames @ {FPS}fps)  starts {fmt_mmss(act_start_s)}")
         global_frame += dur_frames
 
-    timeline = {
+    total_sec = global_frame / FPS
+    timeline_payload = {
         "fps": FPS,
         "width": 1920,
         "height": 1080,
         "totalFrames": global_frame,
-        "totalDurationSec": round(global_frame / FPS, 2),
-        "chapters": timeline_chapters
+        "totalSeconds": round(total_sec, 3),
+        "totalTimeLabel": fmt_mmss(total_sec),
+        "acts": timeline_acts,
     }
 
-    (SRC_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
-    (VIDEO_DIR / "chapters.json").write_text(json.dumps(chapters_meta, indent=2), encoding="utf-8")
-    (VIDEO_DIR / "subtitles.vtt").write_text("\n".join(vtt_lines), encoding="utf-8")
-    (VIDEO_DIR / "subtitles.srt").write_text("\n".join(srt_lines), encoding="utf-8")
+    TIMELINE_JSON.write_text(json.dumps(timeline_payload, indent=2), encoding="utf-8")
+    CHAPTERS_JSON.write_text(
+        json.dumps(
+            {
+                "fps": FPS,
+                "totalDuration": round(total_sec, 2),
+                "totalTimeLabel": fmt_mmss(total_sec),
+                "chapters": chapters_meta,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    SUBTITLES_VTT.write_text("\n".join(vtt_lines), encoding="utf-8")
+    SUBTITLES_SRT.write_text("\n".join(srt_lines), encoding="utf-8")
 
-    print(f"\nALL 10 KOKORO CHAPTERS SYNTHESIZED! Total: {timeline['totalDurationSec']}s ({global_frame} frames @ {FPS}fps)")
-    print("Emitted: timeline.json, chapters.json, subtitles.vtt, subtitles.srt")
+    print(f"\nDONE: {len(ACTS)} acts | {total_sec:.2f}s ({fmt_mmss(total_sec)}) | {global_frame} frames @ {FPS}fps | {cue_idx - 1} cues")
 
 
 if __name__ == "__main__":

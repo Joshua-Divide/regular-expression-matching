@@ -1,72 +1,71 @@
-[
-  {
-    "num": "01",
-    "id": "simple_cases",
-    "title": "Regular Expression Matching (LC 10)",
-    "start": 0.0,
-    "duration": 46.95
-  },
-  {
-    "num": "02",
-    "id": "atomic_tokens",
-    "title": "Atomic x* Quantifiers & Concrete Alignment",
-    "start": 46.95,
-    "duration": 38.75
-  },
-  {
-    "num": "03",
-    "id": "edge_cases_1",
-    "title": "Greedy Yield-Back, Row-0 Cascade & Trailing Stars",
-    "start": 85.7,
-    "duration": 56.2
-  },
-  {
-    "num": "04",
-    "id": "edge_cases_2",
-    "title": "Anchoring Traps, Mississippi & Backtrack Bomb",
-    "start": 141.9,
-    "duration": 51.95
-  },
-  {
-    "num": "05",
-    "id": "naive_recursion",
-    "title": "Naive Recursion & Overlapping Subproblems",
-    "start": 193.85,
-    "duration": 41.0
-  },
-  {
-    "num": "06",
-    "id": "top_down_memo",
-    "title": "Top-Down Memoized DFS with byte[][] Cache",
-    "start": 234.85,
-    "duration": 49.2
-  },
-  {
-    "num": "07",
-    "id": "dp_2d",
-    "title": "Bottom-Up 2D Dynamic Programming Walkthrough",
-    "start": 284.05,
-    "duration": 76.35
-  },
-  {
-    "num": "08",
-    "id": "dp_1d",
-    "title": "1D Space-Optimized Rolling DP (\u0398(n) Space)",
-    "start": 360.4,
-    "duration": 60.85
-  },
-  {
-    "num": "09",
-    "id": "thompson_nfa",
-    "title": "Thompson NFA Parallel State Machine",
-    "start": 421.25,
-    "duration": 61.3
-  },
-  {
-    "num": "10",
-    "id": "all_methods_summary",
-    "title": "All 5 Methods Compared \u2014 Complexity & Tradeoffs",
-    "start": 482.55,
-    "duration": 47.3
-  }
-]
+{
+  "fps": 30,
+  "totalDuration": 422.53,
+  "totalTimeLabel": "7:03",
+  "chapters": [
+    {
+      "id": "act01",
+      "title": "1. The Problem & Simple Cases",
+      "desc": "Full-string anchoring, dot wildcards, and basic Kleene star expansion.",
+      "start": 0.0,
+      "duration": 37.37,
+      "timeLabel": "0:00"
+    },
+    {
+      "id": "act02",
+      "title": "2. Atomic x* & Why Greedy Fails",
+      "desc": "Fusing x* into indivisible atoms, greedy yield-back, empty Row 0, and backtrack traps.",
+      "start": 37.37,
+      "duration": 47.87,
+      "timeLabel": "0:37"
+    },
+    {
+      "id": "act03",
+      "title": "3. Method 1: Naive Recursion Tree",
+      "desc": "Our first exact algorithm \u2014 and why overlapping subtrees explode to O(2^(m+n)).",
+      "start": 85.23,
+      "duration": 51.23,
+      "timeLabel": "1:25"
+    },
+    {
+      "id": "act04",
+      "title": "4. Method 2: Top-Down byte[][] Memo",
+      "desc": "Does caching improve it? Collapsing 824 calls into 61 with zero-boxing byte[][].",
+      "start": 136.47,
+      "duration": 51.1,
+      "timeLabel": "2:16"
+    },
+    {
+      "id": "act05",
+      "title": "5. Method 3: Bottom-Up 2D DP",
+      "desc": "Eliminating recursion overhead with a clean iterative prefix matrix and exact arrows.",
+      "start": 187.57,
+      "duration": 71.3,
+      "timeLabel": "3:08"
+    },
+    {
+      "id": "act06",
+      "title": "6. Method 4: 1D Space-Optimized DP",
+      "desc": "Why folding the 2D table into a single L1-cache row improves space to O(n).",
+      "start": 258.87,
+      "duration": 56.23,
+      "timeLabel": "4:19"
+    },
+    {
+      "id": "act07",
+      "title": "7. Method 5: Thompson NFA Automaton",
+      "desc": "Why real regex engines (RE2, Rust) compile patterns into parallel state machines.",
+      "start": 315.1,
+      "duration": 57.57,
+      "timeLabel": "5:15"
+    },
+    {
+      "id": "act08",
+      "title": "8. All 5 Methods Compared",
+      "desc": "Every algorithmic leap's exact speedup, memory footprint, and when to pick each.",
+      "start": 372.67,
+      "duration": 49.87,
+      "timeLabel": "6:13"
+    }
+  ]
+}

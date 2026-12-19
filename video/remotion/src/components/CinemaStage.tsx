@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import '../fonts';
 import { C, FONT } from '../theme';
 
 export interface BeatMeta {
@@ -18,10 +19,9 @@ interface CinemaStageProps {
 }
 
 /**
- * Pure full-bleed motion cinema canvas.
- * - ZERO fixed header bars, ZERO chapter button strips, ZERO "NARRATION STEP X/Y" dashboard chrome.
- * - Subtle 3px top progress hairline + unobtrusive floating cinema subtitle strip along the bottom edge.
- * - Smooth fade transitions at act boundaries so acts flow continuously.
+ * Full-bleed Warm Studio Cinema Canvas (1920 × 1080):
+ * - ZERO fixed headers, ZERO step badges, ZERO cramped split panels.
+ * - Full 992px vertical visual canvas above a sleek floating editorial subtitle.
  */
 export const CinemaStage: React.FC<CinemaStageProps> = ({
   globalFrame,
@@ -32,7 +32,6 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
 }) => {
   const localFrame = useCurrentFrame();
 
-  // Gentle seamless cross-fade at start/end of each act
   const enterOp = interpolate(localFrame, [0, 14], [0, 1], { extrapolateRight: 'clamp' });
   const exitOp = interpolate(
     localFrame,
@@ -42,7 +41,6 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
   );
   const actOp = Math.min(enterOp, exitOp);
 
-  // Active spoken subtitle beat
   let activeBeat = beats[0];
   for (let i = beats.length - 1; i >= 0; i--) {
     if (localFrame >= beats[i].localStartFrame - 4) {
@@ -69,13 +67,13 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: C.bg,
+        background: `radial-gradient(ellipse 90% 80% at 50% 42%, ${C.bgCenter} 0%, ${C.bg} 100%)`,
         fontFamily: FONT.sans,
-        color: C.ink,
+        color: C.ivory,
         overflow: 'hidden',
       }}
     >
-      {/* Razor-thin cinematic top progress hairline (3px, unobtrusive) */}
+      {/* Razor-thin 3px warm editorial progress hairline */}
       <div
         style={{
           position: 'absolute',
@@ -83,7 +81,7 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
           left: 0,
           width: '100%',
           height: 3,
-          background: 'rgba(255,255,255,0.05)',
+          background: 'rgba(244, 241, 234, 0.06)',
           zIndex: 40,
         }}
       >
@@ -91,31 +89,31 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
           style={{
             width: `${progressPct}%`,
             height: '100%',
-            background: `linear-gradient(90deg, ${C.s}, ${C.dp}, ${C.ok})`,
+            background: `linear-gradient(90deg, ${C.s}, ${C.dp}, ${C.p})`,
           }}
         />
       </div>
 
-      {/* Full-bleed kinetic visual stage (leaves clean bottom safe band for subtitle) */}
+      {/* Full-bleed kinetic canvas (y = 0..992) */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          bottom: 92,
+          bottom: 88,
           opacity: actOp,
         }}
       >
         {children}
       </div>
 
-      {/* Minimalist floating cinema subtitle (no boxes/step-number chrome) */}
+      {/* Crisp floating editorial cinema subtitle */}
       <div
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          bottom: 18,
-          height: 68,
+          bottom: 16,
+          height: 64,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -126,18 +124,18 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
       >
         <div
           style={{
-            maxWidth: 1680,
-            padding: '11px 28px',
+            maxWidth: 1740,
+            padding: '11px 30px',
             borderRadius: 999,
-            background: 'rgba(12, 16, 26, 0.84)',
-            border: '1px solid rgba(148, 163, 184, 0.14)',
-            boxShadow: '0 8px 28px rgba(0,0,0,0.45)',
+            background: 'rgba(18, 19, 25, 0.90)',
+            border: `1px solid ${C.border}`,
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
             transform: `translateY(${subSlideY}px)`,
             opacity: subFadeIn,
-            fontSize: 23,
+            fontSize: 24,
             fontWeight: 500,
-            color: '#F1F5FB',
-            letterSpacing: '-0.01em',
+            color: C.ivory,
+            letterSpacing: '-0.005em',
             textAlign: 'center',
             whiteSpace: 'nowrap',
           }}

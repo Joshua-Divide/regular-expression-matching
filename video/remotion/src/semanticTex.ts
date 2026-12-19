@@ -2,15 +2,14 @@ import { C } from './theme';
 
 /**
  * Strict Semantic LaTeX Builder:
- * - Colors ONLY semantic identifiers (arrays, strings, patterns, indices, functions, registers, predicates).
+ * - Colors ONLY semantic variables, arrays, indices, functions, registers, and boolean predicates.
  * - NEVER colors operators (=, +, -, \lor, \land, \iff, \implies, \in, \leftarrow),
- *   brackets/delimiters ([ ] ( ) \{ \} ,), or plain literal numbers (0, 1, 2).
- * All uncolored symbols inherit neutral off-white C.neutral (#D6DEE9) from KaTeX wrapper.
+ *   brackets/delimiters ([ ] ( ) \{ \} ,), or plain literal digits (0, 1, 2).
+ * All uncolored symbols render in crisp neutral Chalk Ivory (#E8E4DC).
  */
 const col = (hex: string, tex: string) => `{\\color{${hex}}{${tex}}}`;
 
 export const T = {
-  // Core semantic symbols
   s: (txt = 's') => col(C.s, txt),
   m: (txt = 'm') => col(C.s, txt),
   i: (txt = 'i') => col(C.i, txt),

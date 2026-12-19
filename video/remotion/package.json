@@ -8,6 +8,9 @@
     "render": "remotion render src/index.ts RegexMasterclass ../regex_matching_explainer.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@remotion/cli": "4.0.550",
     "katex": "0.19.1",
     "react": "18.3.1",

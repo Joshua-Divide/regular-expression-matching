@@ -1,42 +1,46 @@
-// Cinematic Motion Palette & Strict Semantic Color Grammar
-// Rule: NEVER highlight operators (=, +, -, land, lor, etc.), brackets ([ ] ( ) { }), or plain numbers (0, 1, 2).
-// Every variable, array, index, and register carries ONE unmistakable semantic color across the entire video.
+// Warm Slate Atelier Palette & Editorial Contrast System
+// 1. Inside text of boxes/tiles is ALWAYS crisp Chalk Ivory (#F4F1EA) on neutral slate (#1B1D26)
+//    — NEVER muddy same-color text on same-color tinted box!
+// 2. Operators (=, +, -, land, lor, etc.), brackets ([ ] ( ) { }), and literal digits (0, 1, 2)
+//    stay strictly neutral Chalk Ivory (#F4F1EA) — NEVER highlighted.
+// 3. Semantic variable roles use a refined, harmonious, non-neon studio palette.
 
 export const C = {
-  // Deep cinema canvas (zero dashboard card walls)
-  bg: '#090C12',
-  bgSoft: '#0E131E',
-  surface: '#131A29',
-  surfaceHi: '#1B2438',
-  border: 'rgba(148, 163, 184, 0.18)',
-  borderHi: 'rgba(148, 163, 184, 0.34)',
+  // Warm studio obsidian canvas & neutral elevated surfaces
+  bg: '#111217',
+  bgCenter: '#171922',
+  surface: '#1B1D26',
+  surfaceHi: '#242733',
+  pillBg: '#15171F',
+  border: '#2E3240',
+  borderHi: '#454B5F',
 
-  // Neutral typography & ALL operators / brackets / literal numbers
-  ink: '#EEF3FA',
-  neutral: '#D6DEE9', // exact color for operators, brackets, delimiters, plain digits
-  muted: '#8B98AD',
-  dim: '#556175',
+  // Primary chalk ivory text & neutral math ink
+  ivory: '#F4F1EA',
+  neutral: '#E8E4DC', // operators, brackets, delimiters, plain digits
+  muted: '#A6A299',
+  dim: '#636675',
 
-  // Distinct Semantic Variable / Array / Index Colors
-  s: '#60A5FA',        // Sky Blue: string s, length m
-  i: '#38BDF8',        // Electric Cyan: row index i (distinct from s!)
-  p: '#F59E0B',        // Warm Amber: pattern p, length n, token count k
-  j: '#FB923C',        // Tangerine Orange: col index j (distinct from p!)
-  dp: '#2DD4BF',       // Teal: dp array / table
-  memo: '#C084FC',     // Soft Violet: memo cache & dfs() function
-  star: '#A78BFA',     // Indigo-Violet: Kleene '*', NFA states q_0..q_k, curr, next
-  prevDiag: '#F472B6', // Rose Pink: 1D prevDiag scalar register
-  temp: '#34D399',     // Mint: 1D temp scalar register
-  ok: '#4ADE80',       // Emerald: match, first, TRUE, winning path
-  bad: '#F87171',      // Coral Red: FALSE, mismatch, conflict, exponential blowup
+  // Harmonious, refined, non-neon semantic variable accents
+  s: '#76A9E0',        // Slate Cerulean: string s, length m
+  i: '#9AD4DF',        // Glacier Sky: row index i (distinct from s)
+  p: '#E3B45A',        // Warm Honey Gold: pattern p, length n, token count k
+  j: '#E08C60',        // Warm Apricot: col index j (distinct from p)
+  dp: '#66C2A5',       // Verdigris Sage: dp array / table
+  memo: '#B69CE8',     // Soft Wisteria: memo cache & dfs()
+  star: '#8E9FE8',     // Periwinkle Iris: Kleene '*', NFA states q_0..q_k, curr, next
+  prevDiag: '#E08CA3', // Dusty Rose: 1D prevDiag scalar register
+  temp: '#78CEB0',     // Seafoam Mint: 1D temp scalar register
+  ok: '#6EC890',       // Sage Emerald: match, first, TRUE, winning path
+  bad: '#DF6E70',      // Terracotta Crimson: FALSE, mismatch, conflict
 } as const;
 
 export const FONT = {
-  sans: '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif',
-  mono: '"JetBrains Mono", "Cascadia Code", "Consolas", monospace',
+  serif: '"Newsreader", Georgia, serif',
+  sans: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
+  mono: '"JetBrains Mono", Consolas, monospace',
 } as const;
 
-// Smooth easing helpers for fluid Remotion choreography
 export const easeOutCubic = (t: number): number => {
   const c = Math.max(0, Math.min(1, t));
   return 1 - Math.pow(1 - c, 3);
